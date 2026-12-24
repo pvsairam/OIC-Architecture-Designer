@@ -12,7 +12,7 @@ First public beta (not yet published). One canonical skill, packaged for Claude,
 - Release safeguards: anonymiser, hashed denylist, public-release scanner.
 
 ### Known limitations (see `references/limitations.md`)
-No generation of `.iar`, no deployment, no execution against Oracle; only constructs seen in archives are extractable; knowledge gaps (FBDI/HDL layouts, ESS parameters, BI Publisher limits, scope-handler precedence, credential storage, mapper functions, release 27A); Claude.ai, Codex and ChatGPT installs are untested by the maintainers.
+No generation of `.iar`, no deployment, no execution against Oracle; only constructs seen in archives are extractable; knowledge gaps (FBDI/HDL layouts, ESS parameters, BI Publisher limits, scope-handler precedence, credential storage, mapper functions, release 27A); Claude.ai, Codex and ChatGPT installs are untested by the maintainers. CI: Linux and Windows (Python 3.10–3.14) and macOS (3.10, 3.14) passed on GitHub Actions.
 
 ### Verification summary
 See `docs/VALIDATION_REPORT.md`.

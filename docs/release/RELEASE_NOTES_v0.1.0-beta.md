@@ -27,7 +27,7 @@ All packages are built from one canonical skill folder and are byte-identical ap
 | | |
 |---|---|
 | ✅ Tested | Claude Code 2.1.332 on Windows 11 (plugin install, invocation, 8 real runs with fresh requirements); Python 3.14 on Windows (90 tests, 70 release checks, clean virtualenv, offline) |
-| ⏳ CI defined, not yet run when this was written | Linux, macOS, Windows × Python 3.10–3.14 |
+| ✅ GitHub Actions passed | Linux and Windows × Python 3.10–3.14; macOS × Python 3.10 and 3.14 (best-effort job); package build, SHA-256 verification, reproducibility and clean-environment package tests; git-history scan |
 | ❓ Untested | Claude.ai / Claude Desktop, Codex, ChatGPT Skills (OpenAI documents no upload format or script rules) |
 
 ## Known limitations

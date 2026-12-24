@@ -2,6 +2,8 @@
 
 **An open-source Agent Skill that turns business requirements into Oracle Integration (Gen3) architecture diagrams, implementation guides, test scenarios and a cited review — and can document an existing `.iar` archive.**
 
+[![CI](https://github.com/pvsairam/OIC-Architecture-Designer/actions/workflows/ci.yml/badge.svg)](https://github.com/pvsairam/OIC-Architecture-Designer/actions/workflows/ci.yml)
+
 Status: **v0.1.0-beta** · Licence: MIT · Works as one canonical skill folder for **Claude**, **Claude Code**, **Codex** and **ChatGPT** (see [platform support](docs/PLATFORM_SUPPORT.md) — only Claude Code is tested so far) · Python 3.10+, standard library only, fully offline.
 
 > ⚠️ **Beta.** Designs are *proposals*. They have never been built or run in an Oracle Integration instance, and the skill says so in every output. Oracle facts come only from a bundled, cited knowledge base; anything not found there is reported as **"not verified"**, never answered from memory. This project is independent and not affiliated with Oracle.
@@ -41,8 +43,9 @@ Status: **v0.1.0-beta** · Licence: MIT · Works as one canonical skill folder f
 | Platform | Status |
 |---|---|
 | Claude Code 2.1.332 (Windows 11) | ✅ **Tested** (plugin install, invocation, 8 real runs) |
-| Python 3.14, Windows | ✅ **Tested** (90 tests, 70 release checks, clean virtualenv, offline) |
-| Python 3.10–3.13, Linux, macOS | ⏳ CI defined, **not yet run** |
+| Python 3.14, Windows 11 | ✅ **Tested** locally (90 tests, 70 release checks, clean virtualenv, offline) |
+| Linux and Windows × Python 3.10–3.14 | ✅ **GitHub Actions passed** (selftest + 90 tests; run #2) |
+| macOS × Python 3.10 and 3.14 | ✅ **GitHub Actions passed** (run #2); macOS is now a best-effort CI job because GitHub's macOS runners queue for long periods |
 | Claude.ai / Claude Desktop | ❓ **Untested** (format verified) |
 | Codex | ❓ **Untested** (format verified) |
 | ChatGPT Skills | ❓ **Untested, unverified** (OpenAI publishes no upload format or script rules) |
@@ -85,7 +88,7 @@ More: [docs/USAGE.md](docs/USAGE.md) · [sample outputs](docs/example-output/) �
 | Release | [release notes](CHANGELOG.md) · [validation report](docs/VALIDATION_REPORT.md) · [publishing checklist](docs/release/PUBLISH_CHECKLIST.md) |
 
 ## Quality
-90 unit/integration tests (incl. a 22,781-mutation differential test of the schema validator against the reference `jsonschema`), 29 end-to-end requirement scenarios (24 designed across ERP/HCM/SCM + 5 deliberately blocked) with cross-artefact consistency checks, 70 release-package checks in clean environments, and 8 real Claude Code runs with fresh requirements. GitHub Actions run the test suite on Linux, Windows and macOS (Python 3.10–3.14) and verify the release packages and checksums.
+90 unit/integration tests (incl. a 22,781-mutation differential test of the schema validator against the reference `jsonschema`), 29 end-to-end requirement scenarios (24 designed across ERP/HCM/SCM + 5 deliberately blocked) with cross-artefact consistency checks, 70 release-package checks in clean environments, and 8 real Claude Code runs with fresh requirements. GitHub Actions run the test suite on Linux and Windows (Python 3.10–3.14) and macOS (3.10, 3.14, best effort), build and verify the release packages and SHA-256 checksums, check that the build is reproducible, and scan the git history.
 
 ## Privacy
 Nothing leaves your machine: no network calls, no telemetry. `.iar` files are read in memory with size, ratio and path checks; connection properties (credentials, wallets) are never read. Customer material belongs in a git-ignored `private/` folder; use `anonymize_model.py` before sharing a model and `check_public_release.py` before distributing.
