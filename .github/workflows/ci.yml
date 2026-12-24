@@ -19,13 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: [ubuntu-latest, windows-latest]
         python: ["3.10", "3.11", "3.12", "3.13", "3.14"]
-        exclude:
-          # macOS runners are scarce (jobs queued for 15 minutes and were cancelled): cover the oldest and newest Python only
-          - {os: macos-latest, python: "3.11"}
-          - {os: macos-latest, python: "3.12"}
-          - {os: macos-latest, python: "3.13"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
@@ -40,6 +35,26 @@ jobs:
         run: |
           python -m pip install jsonschema
           python -m unittest discover -s oic-architecture-designer/tests -p "test_schema_differential.py" -v
+
+  test-macos:
+    # Best effort: GitHub's macOS runners were unavailable for 15+ minutes (jobs cancelled), so macOS does not gate the release.
+    name: tests (macOS, Python ${{ matrix.python }})
+    runs-on: macos-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Self-test (offline, no packages)
+        run: python oic-architecture-designer/scripts/selftest.py --no-network
+      - name: Unit and integration tests (standard library only)
+        run: python -m unittest discover -s oic-architecture-designer/tests
 
   package:
     name: release packages
