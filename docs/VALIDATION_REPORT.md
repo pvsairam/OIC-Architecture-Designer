@@ -1,4 +1,28 @@
-# Validation report: v0.1.0-beta (2026-12-24)
+# Validation report
+
+## v0.1.1-beta (branch `improve/v0.1.1-beta`, not yet released)
+
+Run on Windows 11 with Python 3.14 from a fresh clone of the branch. GitHub Actions had not run on this branch when this was written.
+
+| Check | Result |
+|---|---|
+| Self-test (`selftest.py --no-network`) | Passed |
+| Unit and integration tests | 103 run, 0 failed, 2 skipped (golden tests that need private archives) |
+| Schema validator differential test | 3,836 mutations, 0 mismatches |
+| Git history scan (with and without the private hashed denylist) | 6 commits, 532 file versions, 0 problems |
+| Package build, SHA-256 verification, scan of every package | 5 packages, 0 problems, checksums OK |
+| Reproducible build (second build compared) | Identical |
+| Clean-environment package tests (`test_release.py`) | 70 checks, 0 failed |
+| Examples regenerated from the pipeline and compared with the committed files | Identical (a test enforces this) |
+| Relative links and anchors in all Markdown files | 221 links, 0 broken |
+| External links | 21 reachable; 5 release-download URLs for v0.1.1-beta are pending until the release is published |
+| Rendered images inspected | Seven example diagrams, 26 gallery diagrams, README on a 1280 px and a 390 px viewport |
+
+What changed in behaviour is listed in [the release notes](release/RELEASE_NOTES_v0.1.1-beta.md). Not verified: any behaviour inside Oracle Integration, and installation on Claude.ai, Claude Desktop, Codex or ChatGPT.
+
+The sections below are the v0.1.0-beta report and are kept for history.
+
+## v0.1.0-beta (2026-12-24)
 
 Scope: cross-platform packaging, installation tests, fresh natural-language beta tests, distribution hygiene. **Nothing has been published.** Evidence level is stated for every claim; untested platforms are listed explicitly in section 6.
 
