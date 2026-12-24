@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "On-hand lookup API",
+  "goal": "Expose a synchronous API returning on-hand inventory from Oracle SCM.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion SCM",
+      "kind": "scmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": true,
+        "kind": "sampleJson",
+        "file": "onhand_sample.json"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "expectedRunMinutes": 0.05
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "responseMode": "synchronous"
+}

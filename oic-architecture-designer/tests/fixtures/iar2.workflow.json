@@ -1,0 +1,257 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "iar",
+    "redactionApplied": true,
+    "oicVersion": "26.01.2",
+    "fileName": "example.iar",
+    "sha256": "50d858e0985ecc7f60418aaf0cc5ab587f42c2570a884095a9e8ccacd0f6545c"
+  },
+  "integration": {
+    "name": "DEMO_INTEGRATION",
+    "style": "appDrivenOrchestration",
+    "identifier": "DEMO_INTEGRATION",
+    "version": "01.00.0000",
+    "tags": [
+      "app:rest",
+      "app:ftp",
+      "style:app driven orchestration"
+    ],
+    "messageExchangePattern": "sync",
+    "tracking": [
+      {
+        "name": "Tracking1",
+        "primary": true
+      }
+    ]
+  },
+  "connections": [
+    {
+      "id": "application_13",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "trigger",
+      "provenance": {
+        "origin": "iar",
+        "ref": "application_13"
+      },
+      "instanceCode": "CONNECTION_A",
+      "displayName": "Endpoint1"
+    },
+    {
+      "id": "application_29",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "invoke",
+      "provenance": {
+        "origin": "iar",
+        "ref": "application_29"
+      },
+      "instanceCode": "CONNECTION_B",
+      "displayName": "Endpoint2"
+    },
+    {
+      "id": "application_46",
+      "adapter": {
+        "type": "ftp",
+        "family": "ftp"
+      },
+      "usage": "invoke",
+      "provenance": {
+        "origin": "iar",
+        "ref": "application_46"
+      },
+      "instanceCode": "CONNECTION_C",
+      "displayName": "Endpoint3"
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "r0",
+        "kind": "trigger",
+        "provenance": {
+          "origin": "iar",
+          "ref": "r0",
+          "rawType": "receive"
+        },
+        "connectionRef": "application_13",
+        "label": {
+          "text": "Endpoint1",
+          "from": "endpointName"
+        }
+      },
+      {
+        "id": "m2",
+        "kind": "map",
+        "provenance": {
+          "origin": "iar",
+          "ref": "m2",
+          "rawType": "transformer"
+        },
+        "mapTarget": "Endpoint3",
+        "label": {
+          "text": "Endpoint3",
+          "from": "derived"
+        }
+      },
+      {
+        "id": "i1",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "iar",
+          "ref": "i1",
+          "rawType": "invoke"
+        },
+        "connectionRef": "application_46",
+        "label": {
+          "text": "Endpoint3",
+          "from": "endpointName"
+        },
+        "name": "FTP1"
+      },
+      {
+        "id": "sf0",
+        "kind": "stageFile",
+        "provenance": {
+          "origin": "iar",
+          "ref": "sf0",
+          "rawType": "stageFile"
+        },
+        "name": "Action1",
+        "label": {
+          "text": "Action1",
+          "from": "userName"
+        },
+        "operation": "Read"
+      },
+      {
+        "id": "t0",
+        "kind": "scope",
+        "provenance": {
+          "origin": "iar",
+          "ref": "t0",
+          "rawType": "try"
+        },
+        "name": "Scope1",
+        "label": {
+          "text": "Scope1",
+          "from": "userName"
+        },
+        "nodes": [
+          {
+            "id": "f0",
+            "kind": "forEach",
+            "provenance": {
+              "origin": "iar",
+              "ref": "f0",
+              "rawType": "for"
+            },
+            "name": "ForEach1",
+            "label": {
+              "text": "ForEach1",
+              "from": "userName"
+            },
+            "iterator": "$Variable/Path/Record",
+            "x": {
+              "parallel": false
+            },
+            "nodes": [
+              {
+                "id": "m1",
+                "kind": "map",
+                "provenance": {
+                  "origin": "iar",
+                  "ref": "m1",
+                  "rawType": "transformer"
+                },
+                "mapTarget": "Endpoint2",
+                "label": {
+                  "text": "Endpoint2",
+                  "from": "derived"
+                }
+              },
+              {
+                "id": "i0",
+                "kind": "invoke",
+                "provenance": {
+                  "origin": "iar",
+                  "ref": "i0",
+                  "rawType": "invoke"
+                },
+                "connectionRef": "application_29",
+                "label": {
+                  "text": "Endpoint2",
+                  "from": "endpointName"
+                },
+                "name": "REST2"
+              },
+              {
+                "id": "m0",
+                "kind": "map",
+                "provenance": {
+                  "origin": "iar",
+                  "ref": "m0",
+                  "rawType": "transformer"
+                },
+                "mapTarget": "Endpoint1",
+                "label": {
+                  "text": "Endpoint1",
+                  "from": "derived"
+                }
+              }
+            ]
+          }
+        ],
+        "faultHandlers": [
+          {
+            "id": "tc0",
+            "match": {
+              "type": "namedFault",
+              "faultName": "APIInvocationError"
+            },
+            "nodes": [
+              {
+                "id": "lg0",
+                "kind": "logger",
+                "provenance": {
+                  "origin": "iar",
+                  "ref": "lg0",
+                  "rawType": "activityStreamLogger"
+                },
+                "name": "Logger1",
+                "label": {
+                  "text": "Logger1",
+                  "from": "userName"
+                }
+              }
+            ],
+            "provenance": {
+              "origin": "iar",
+              "ref": "tc0",
+              "rawType": "catch"
+            }
+          }
+        ]
+      },
+      {
+        "id": "y0",
+        "kind": "return",
+        "provenance": {
+          "origin": "iar",
+          "ref": "y0",
+          "rawType": "reply"
+        },
+        "connectionRef": "application_13",
+        "label": {
+          "text": "Return",
+          "from": "kindDefault"
+        }
+      }
+    ]
+  }
+}

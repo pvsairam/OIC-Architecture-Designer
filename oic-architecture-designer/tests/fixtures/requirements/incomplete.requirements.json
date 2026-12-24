@@ -1,0 +1,1 @@
+{"schemaVersion":"1.0.0","name":"Vague idea","goal":"Move data between two systems somehow.","sources":[{"system":"System A"}],"targets":[{"system":"System B"}]}

@@ -1,0 +1,356 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "limits",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "limits.landing",
+      "tags": [
+        "limits"
+      ],
+      "statement": "Service limits are enforced and cannot be changed by the customer; they are published per component (console, adapters, integrations, file server, message packs, async queue depth).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/service-limits.html",
+        "title": "Service Limits",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "The component pages themselves show no part number or date; the guide index shows the release."
+      ]
+    },
+    {
+      "id": "limits.flow-duration",
+      "tags": [
+        "limits",
+        "sync",
+        "async",
+        "scheduled"
+      ],
+      "statement": "Synchronous integration flows are limited to 5 minutes (HTTP 502 afterwards) with a 300-second synchronous message timeout; asynchronous and scheduled instances are aborted after 6 hours.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.loops",
+      "tags": [
+        "limits",
+        "while",
+        "forEach"
+      ],
+      "statement": "A while loop is limited to 5,000 iterations, a for-each has no stated limit, and at most 1,000 loop iterations per instance ID are captured for tracking.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.parallel",
+      "tags": [
+        "limits",
+        "parallel"
+      ],
+      "statement": "A parallel action has at most five branches; branches consume synchronous concurrency slots (a three-branch parallel needs two extra).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.stage-file",
+      "tags": [
+        "limits",
+        "stageFile"
+      ],
+      "statement": "In integrations, Read Entire File is limited to 100 MB (use Read File in Segments above that) and Encrypt File / Decrypt File to 1 GB each.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "The Stage File action page recommends Read Entire File only below 10 MB; use the lower figure for design."
+      ]
+    },
+    {
+      "id": "limits.active-integrations",
+      "tags": [
+        "limits",
+        "limits"
+      ],
+      "statement": "An instance supports at most 800 active integrations (the page does not say whether per instance or per tenancy); per project at most 200 integrations, 100 connections and 100 lookups; there is no limit on the number of projects.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.invocation-depth",
+      "tags": [
+        "limits",
+        "limits"
+      ],
+      "statement": "Integration invocation depth is limited to 16 (entry points on the request path count); at most 20 global variables; a tracking variable value is limited to 8,191 characters; string variables above 10,000 characters raise an activity-stream warning.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.schedule",
+      "tags": [
+        "limits",
+        "scheduled"
+      ],
+      "statement": "A scheduled integration allows one concurrent run (and one ad-hoc run-now run); up to five schedule parameters with values up to 256 characters; a schedule instance is terminated after 6 hours.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.activity-stream",
+      "tags": [
+        "limits",
+        "observability"
+      ],
+      "statement": "The activity stream keeps 32 KB per payload inline (larger payloads go to object storage) and at most 25 MB per instance; tracking records at most 20,000 non-error and 30,000 error events per instance, after which events stop being recorded but processing continues.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.retention",
+      "tags": [
+        "limits",
+        "recovery",
+        "observability"
+      ],
+      "statement": "Instance data retention is 32 days for Production tracing (Standard and Enterprise editions; 184 days for Healthcare), 8 days for Audit and 24 hours for Debug; a failed recoverable instance stays recoverable until aborted, recovered, made nonrecoverable or retention ends, and at most 10 resubmissions are allowed per instance.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.transform",
+      "tags": [
+        "limits",
+        "xslt"
+      ],
+      "statement": "XSLT execution is limited to 120 seconds, JavaScript execution to 15 seconds with at most 20 function parameters, and the encode/decode file-attachment mapper functions to 10 MB.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.lookups",
+      "tags": [
+        "limits",
+        "lookup"
+      ],
+      "statement": "A lookup can have unlimited rows but at most 100 columns, 2,048 characters per column, a 100 MB import file and a 50-character domain name.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.notification",
+      "tags": [
+        "limits",
+        "notification"
+      ],
+      "statement": "Notification email limits: default method allows a 500 KB body and 2 MB including attachments and 10,000 outbound emails per rolling 24 hours; the customer-tenancy method keeps the 500 KB body limit with total size governed by OCI Email Delivery.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "The Notification action page states a 1 MB total; use the stricter figure."
+      ]
+    },
+    {
+      "id": "limits.api",
+      "tags": [
+        "limits",
+        "api"
+      ],
+      "statement": "Monitoring APIs return at most 50 instances per request (maximum offset 500, maximum limit 50); UI traffic is limited to 100 requests per second per tenant and 20 per user; the Developer API times out after 2 minutes.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-integrations.html",
+        "title": "Component: Integrations (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.concurrency",
+      "tags": [
+        "limits",
+        "sync",
+        "async"
+      ],
+      "statement": "Concurrency scales with message packs: with an included licence 100 synchronous requests and 50 concurrently executing asynchronous requests per pack (ceilings 2,000 and 1,000); with an existing (BYOL) licence 400 and 200 per pack with the same ceilings. Excess asynchronous requests are queued.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/message-pack-usage-synchronous-requests.html",
+        "title": "Message Pack Usage for Synchronous Requests",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "The ceilings are noted as 'subject to change'."
+      ]
+    },
+    {
+      "id": "limits.async-queue",
+      "tags": [
+        "limits",
+        "async"
+      ],
+      "statement": "Asynchronous queue depth is ten times the messages per hour of the message-pack level (for example 5,000 messages per hour gives 50,000), with an upper limit of 600,000; beyond a pack's limit callers receive a 429 'Too busy right now' response.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/asynchronous-queue-depth.html",
+        "title": "Asynchronous Message Queue Depth",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.adapters.payloads",
+      "tags": [
+        "limits",
+        "agent"
+      ],
+      "statement": "Structured trigger/invoke payloads are limited to 100 MB on cloud and private-endpoint connections and 50 MB through the connectivity agent; binary/attachment payloads to 1 GB (10 MB for agent-based protocols such as database, JMS and Kafka); the agent also caps requests and responses at 50 MB.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-adapters.html",
+        "title": "Component: Adapters (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.adapters.rest",
+      "tags": [
+        "limits",
+        "rest"
+      ],
+      "statement": "REST adapter trigger: 100 MB structured requests, 1 GB multipart attachments or raw bytes, 3 MB XML for schema generation, 100 KB JSON sample files; a JSON string field above 20 MB fails translation. Invoke responses: 100 MB structured (50 MB via agent), 1 GB binary.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-adapters.html",
+        "title": "Component: Adapters (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.adapters.ftp",
+      "tags": [
+        "limits",
+        "ftp"
+      ],
+      "statement": "FTP adapter: Read File and Download File up to 1 GB without a schema; with a schema 100 MB on cloud and private connections and 50 MB through the agent; Write File has no stated limit.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-adapters.html",
+        "title": "Component: Adapters (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.adapters.db",
+      "tags": [
+        "limits",
+        "database"
+      ],
+      "statement": "Database adapters: polling with a schema 100 MB on private endpoints and 50 MB via the agent, invoke of stored procedures, tables or PureSQL 10 MB, select 100 MB (50 MB via agent); stored-procedure and PureSQL operations on the listed database adapters time out after 240 seconds.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-adapters.html",
+        "title": "Component: Adapters (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.adapters.timeouts",
+      "tags": [
+        "limits"
+      ],
+      "statement": "Outbound adapter calls time out after 5 minutes (connection and read); agent-based outbound calls after 4 minutes.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-adapters.html",
+        "title": "Component: Adapters (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "limits.agent-memory",
+      "tags": [
+        "limits",
+        "agent"
+      ],
+      "statement": "The connectivity agent host needs at least 8 GB of memory with a 4 GB heap for the agent JVM.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/component-adapters.html",
+        "title": "Component: Adapters (service limits)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    }
+  ],
+  "gaps": [
+    "Per-edition limit tables other than data retention; the Robotic Process Automation, Decisions and Process Automation limit pages were not read.",
+    "Maximum number of connections per instance, connectivity agents per tenancy, and a general REST API rate limit (not stated on the pages read)."
+  ]
+}

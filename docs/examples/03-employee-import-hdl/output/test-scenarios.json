@@ -1,0 +1,81 @@
+[
+  {
+    "id": "TS-01",
+    "title": "End-to-end happy path",
+    "priority": "high",
+    "objective": "Valid input flows through every action in order.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "A representative valid input (message or file) is available."
+    ],
+    "steps": [
+      "Start the integration (run the schedule or use 'Submit now').",
+      "Watch the run in Monitoring > Integrations > Instances.",
+      "Compare the data received by each target with the input."
+    ],
+    "expected": [
+      {
+        "text": "The instance completes and the actions execute in the designed order: Schedule -> Invoke Partner SFTP -> Map to Fusion HCM -> Invoke Fusion HCM.",
+        "basis": "model-derived",
+        "kbRefs": []
+      },
+      {
+        "text": "The target system holds the expected data.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-RERUN",
+    "title": "Re-run after a failed scheduled run",
+    "priority": "high",
+    "objective": "The documented limitation on recovery is handled by design.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Fail a scheduled run.",
+      "Apply the chosen recovery approach (reprocessFile)."
+    ],
+    "expected": [
+      {
+        "text": "Scheduled flows with schedule parameters cannot be resubmitted, so the chosen re-run path must restore the same outcome.",
+        "basis": "documented",
+        "kbRefs": [
+          "errors.resubmit"
+        ]
+      },
+      {
+        "text": "No record is lost or duplicated by the re-run.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-SEC-TRACE",
+    "title": "No sensitive payloads in the activity stream",
+    "priority": "medium",
+    "objective": "Production tracing does not expose payload data.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Run with sensitive test data at Production tracing.",
+      "Inspect the activity stream and downloaded logs."
+    ],
+    "expected": [
+      {
+        "text": "Audit and Debug record payloads and could expose sensitive data; Production does not record loop contents.",
+        "basis": "documented",
+        "kbRefs": [
+          "tracing.levels"
+        ]
+      }
+    ]
+  }
+]

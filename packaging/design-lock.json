@@ -1,0 +1,11 @@
+{
+  "$comment": "Hashes of the APPROVED visual design (renderer, fonts, tokens, contract). The release build fails if any of them changes; update only with explicit design approval. History: re-hashed 2026-12-24 after normalising line endings to LF (content unchanged). Re-hashed for v0.1.1-beta: the renderer now fans Switch and Parallel flows out to every branch (connector routing only; tiles, colours, type, containers and icons unchanged) and design-contract.md documents it. Fonts and design tokens unchanged.",
+  "files": {
+    "assets/renderer-template.html": "4e80ae3180f2f16a818650fcdb5bda87c34e051761e4ea991b17599fc0ce3942",
+    "assets/fonts/inter-latin-300-normal.woff2": "be0276550393a72b94d673505567dceba801511d5e1ca5a87793190dc5d5a6ca",
+    "assets/fonts/inter-latin-400-normal.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+    "assets/fonts/inter-latin-500-normal.woff2": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
+    "schemas/design-tokens.json": "0e7382cac08195c6fa613fda25624f3d87a6af1141e76a2d3e615c359b8143f2",
+    "references/design-contract.md": "ddf907358bd954fa1d8e900595da1892d4217edf3655ebc7f3e3eb8f913248ef"
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogs": {
+    "req": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "supplier_request.json",
+        "sha256": "5fa16e1713667e2dc0637ab4618032fef04451a8df6473a207c51414c7f1db28"
+      },
+      "fields": [
+        {
+          "path": "/contact",
+          "type": "object",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/contact/email",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/name",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/taxId",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    },
+    "tgt": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "supplier_target.json",
+        "sha256": "b3babca470fdb79d9f927e17fee77196fe2b347bccd38e3db17eb952c6c64c1e"
+      },
+      "fields": [
+        {
+          "path": "/PrimaryContact",
+          "type": "object",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/PrimaryContact/EmailAddress",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/SupplierName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/TaxIdentifier",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "id": "m1",
+      "source": {
+        "catalog": "req",
+        "path": "/name"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/SupplierName"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m2",
+      "source": {
+        "catalog": "req",
+        "path": "/taxId"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/TaxIdentifier"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m3",
+      "source": {
+        "catalog": "req",
+        "path": "/contact/email"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/PrimaryContact/EmailAddress"
+      },
+      "rule": "direct"
+    }
+  ]
+}

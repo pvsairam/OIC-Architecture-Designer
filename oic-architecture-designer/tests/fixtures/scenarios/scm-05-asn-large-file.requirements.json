@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Advance shipment notices",
+  "goal": "Read the large ASN file (about 150 MB) from the supplier SFTP and create each notice in the SCM REST API.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "every 4 hours"
+  },
+  "sources": [
+    {
+      "system": "Supplier SFTP",
+      "kind": "ftpServer",
+      "dataFormat": "csv",
+      "auth": "ssh key",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "protocol": "sftp"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Fusion SCM",
+      "kind": "scmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "perRecord",
+    "ordering": "notRequired",
+    "idempotency": "required",
+    "duplicatePrevention": "required"
+  },
+  "volume": {
+    "recordsPerRun": 400000,
+    "maxFileSizeMB": 150,
+    "expectedRunMinutes": 120
+  },
+  "errorHandling": {
+    "onRecordFailure": "skipAndContinue",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "transformation",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "stagefile.operations",
+      "tags": [
+        "stageFile"
+      ],
+      "statement": "Stage File supports Read Entire File, Read File in Segments, Write File, Zip File, Unzip File, Encrypt File, Decrypt File and List File, and needs no connection or credentials.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-files-scheduled-integrations-stage-file-action.html",
+        "title": "Process Files in Scheduled Integrations with a Stage File Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "stagefile.read-entire",
+      "tags": [
+        "stageFile",
+        "limits"
+      ],
+      "statement": "Read Entire File is documented for files under 10 MB; larger files should be read in segments.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-files-scheduled-integrations-stage-file-action.html",
+        "title": "Process Files in Scheduled Integrations with a Stage File Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "The service limits page states 100 MB for Read Entire File; use the lower figure when designing."
+      ]
+    },
+    {
+      "id": "stagefile.read-segments",
+      "tags": [
+        "stageFile",
+        "batching"
+      ],
+      "statement": "Read File in Segments has a segment size of 200-2000 records (default stated as 200, and also recommended as 2000 in Oracle Integration 3), creates a scope for for-each processing, cannot chunk again in child stage-file actions, and cannot use opaque or JSON schemas.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-files-scheduled-integrations-stage-file-action.html",
+        "title": "Process Files in Scheduled Integrations with a Stage File Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "The page gives two default values; confirm in the product."
+      ]
+    },
+    {
+      "id": "stagefile.write",
+      "tags": [
+        "stageFile"
+      ],
+      "statement": "Write File adds no headers, repeated writes in a loop overwrite data unless Append is used, and appending JSON or XML yields an invalid file.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-files-scheduled-integrations-stage-file-action.html",
+        "title": "Process Files in Scheduled Integrations with a Stage File Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "stagefile.scope-lifetime",
+      "tags": [
+        "stageFile"
+      ],
+      "statement": "Local stage files exist only when created by a Write operation and are deleted when the integration leaves the scope where they were created.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-files-scheduled-integrations-stage-file-action.html",
+        "title": "Process Files in Scheduled Integrations with a Stage File Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "stagefile.agent",
+      "tags": [
+        "stageFile",
+        "agent"
+      ],
+      "statement": "With connectivity-agent files, List File and Zip are unavailable and Read and Unzip work only through file references.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-files-scheduled-integrations-stage-file-action.html",
+        "title": "Process Files in Scheduled Integrations with a Stage File Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "transform.lookups",
+      "tags": [
+        "lookup",
+        "mapper"
+      ],
+      "statement": "Lookups (domain value maps) are used in the mapper through lookupValue(dvm-location, src-column, src-value, target-column, default-value), return the default when nothing matches, are stored encrypted, take effect in active integrations without reactivation (within minutes), and import files must start with 'DVM,table_name'.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/managing-lookups.html",
+        "title": "Manage Lookups",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "transform.xslt-edit",
+      "tags": [
+        "xslt",
+        "mapper"
+      ],
+      "statement": "The mapper's XSLT can be edited directly in the Code tab (xsl:variable, for-each-group, element, attribute, template, call-template, apply-templates, function, copy, copy-of are supported); the stylesheet header, the mapper source/target section and global parameters are read-only, and unsupported constructs prevent the graphical view.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/map-data.html",
+        "title": "Map Data (Edit XSLT)",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "The XSLT editing page itself was reached through an Oracle redirector; the statement rests on the reader's summary."
+      ]
+    },
+    {
+      "id": "transform.libraries",
+      "tags": [
+        "javascript",
+        "mapper"
+      ],
+      "statement": "JavaScript libraries (.zip, .jar, .js) can be added and their functions used in the mapper and expression builder; lookups must exist before use.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/use-libraries-manage-functions-integrations.html",
+        "title": "Use JavaScript Libraries in Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    }
+  ],
+  "gaps": [
+    "The mapper function reference (XPath function groups, operators) and the supported XSLT/XPath version are in a separate mapper guide that was not read."
+  ]
+}

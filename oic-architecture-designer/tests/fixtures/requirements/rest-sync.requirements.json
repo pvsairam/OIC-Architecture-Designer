@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Order status lookup",
+  "goal": "Expose a REST API that returns the status of an order held in a downstream REST service.",
+  "trigger": {
+    "type": "rest"
+  },
+  "responseMode": "synchronous",
+  "targets": [
+    {
+      "system": "Order Service",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "auth": "oauth client credentials",
+      "reachable": "public"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": false,
+    "onTransientFailure": "failFast"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "oicVersion": "26.01"
+}

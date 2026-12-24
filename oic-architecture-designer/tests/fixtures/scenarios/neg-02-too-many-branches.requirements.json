@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Seven-way fan out",
+  "goal": "Deliver each message to seven downstream systems simultaneously.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "T1",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "T2",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "T3",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "T4",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "T5",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "T6",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "T7",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    }
+  ],
+  "processing": {
+    "iteration": "none",
+    "fanOut": "parallel"
+  },
+  "volume": {},
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  },
+  "responseMode": "asynchronous"
+}

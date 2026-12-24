@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "InvoiceId": 1,
+      "InvoiceNumber": "A-1",
+      "InvoiceAmount": 10.5,
+      "Supplier": "S"
+    }
+  ],
+  "hasMore": true,
+  "limit": 25,
+  "offset": 0
+}

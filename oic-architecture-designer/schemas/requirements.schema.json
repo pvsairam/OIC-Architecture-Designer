@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Integration Requirements",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "goal"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Business purpose in the requester's words."
+    },
+    "oicVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+){0,2}$",
+      "description": "Target OIC version if known, e.g. 26.01"
+    },
+    "trigger": {
+      "$ref": "#/$defs/trigger"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/endpoint"
+      }
+    },
+    "targets": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/endpoint"
+      }
+    },
+    "processing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "iteration": {
+          "enum": [
+            "perRecord",
+            "batch",
+            "none",
+            "unknown"
+          ]
+        },
+        "ordering": {
+          "enum": [
+            "required",
+            "notRequired",
+            "unknown"
+          ]
+        },
+        "transformations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "idempotency": {
+          "enum": [
+            "required",
+            "notRequired",
+            "unknown"
+          ]
+        },
+        "validation": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "pagination": {
+          "enum": [
+            "required",
+            "notRequired",
+            "unknown"
+          ],
+          "description": "Whether the source returns data in pages that must all be read."
+        },
+        "duplicatePrevention": {
+          "enum": [
+            "required",
+            "notRequired",
+            "unknown"
+          ]
+        },
+        "fanOut": {
+          "enum": [
+            "none",
+            "sequential",
+            "parallel"
+          ],
+          "description": "Delivery to several targets."
+        },
+        "routing": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "when"
+            ],
+            "properties": {
+              "when": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "targetSystem": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          },
+          "description": "Conditional routes; an 'otherwise' branch is always added."
+        }
+      }
+    },
+    "responseMode": {
+      "enum": [
+        "synchronous",
+        "asynchronous",
+        "none",
+        "unknown"
+      ]
+    },
+    "volume": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recordsPerRun": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxFileSizeMB": {
+          "type": "number",
+          "minimum": 0
+        },
+        "maxPayloadKB": {
+          "type": "number",
+          "minimum": 0
+        },
+        "runsPerDay": {
+          "type": "number",
+          "minimum": 0
+        },
+        "expectedRunMinutes": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "errorHandling": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "onRecordFailure": {
+          "enum": [
+            "skipAndContinue",
+            "abortRun",
+            "retry",
+            "unknown"
+          ]
+        },
+        "notify": {
+          "type": "boolean"
+        },
+        "recovery": {
+          "enum": [
+            "resubmitFailedInstances",
+            "reprocessFile",
+            "manual",
+            "none",
+            "unknown"
+          ]
+        },
+        "errorReporting": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "onTransientFailure": {
+          "enum": [
+            "retry",
+            "failFast",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "security": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dataClassification": {
+          "enum": [
+            "public",
+            "internal",
+            "confidential",
+            "restricted",
+            "unknown"
+          ]
+        },
+        "privateNetworkTargets": {
+          "type": "boolean"
+        },
+        "inboundAuth": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    },
+    "openQuestions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 300
+      }
+    }
+  },
+  "$defs": {
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "rest",
+            "schedule",
+            "file",
+            "event",
+            "soap",
+            "unknown"
+          ]
+        },
+        "frequency": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "eventName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "system": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "systemKind": {
+          "enum": [
+            "restApi",
+            "soapService",
+            "ftpServer",
+            "erpCloud",
+            "hcmCloud",
+            "scmCloud",
+            "database",
+            "other",
+            "unknown"
+          ]
+        },
+        "connectivity": {
+          "enum": [
+            "publicInternet",
+            "privateEndpoint",
+            "connectivityAgent",
+            "unknown"
+          ]
+        },
+        "reachable": {
+          "enum": [
+            "public",
+            "private",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "endpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system"
+      ],
+      "properties": {
+        "system": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Business name of the application or service."
+        },
+        "kind": {
+          "enum": [
+            "restApi",
+            "soapService",
+            "ftpServer",
+            "erpCloud",
+            "hcmCloud",
+            "scmCloud",
+            "database",
+            "other",
+            "unknown"
+          ]
+        },
+        "protocol": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "operation": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "dataFormat": {
+          "enum": [
+            "json",
+            "xml",
+            "csv",
+            "fixedWidth",
+            "binary",
+            "unknown"
+          ]
+        },
+        "metadata": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "provided": {
+              "type": "boolean"
+            },
+            "kind": {
+              "enum": [
+                "xsd",
+                "wsdl",
+                "openapi",
+                "sampleJson",
+                "sampleXml",
+                "csvHeader",
+                "none"
+              ]
+            },
+            "file": {
+              "type": "string",
+              "maxLength": 260
+            }
+          }
+        },
+        "auth": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "reachable": {
+          "enum": [
+            "public",
+            "private",
+            "unknown"
+          ]
+        },
+        "mechanism": {
+          "enum": [
+            "restApi",
+            "soap",
+            "fbdi",
+            "hdl",
+            "ess",
+            "bip",
+            "businessEvent",
+            "atomFeed",
+            "extract",
+            "file",
+            "unknown"
+          ],
+          "description": "How data moves to/from Oracle Fusion (only meaningful for erpCloud/hcmCloud/scmCloud endpoints)."
+        },
+        "connectivity": {
+          "enum": [
+            "publicInternet",
+            "privateEndpoint",
+            "connectivityAgent",
+            "unknown"
+          ],
+          "description": "Network path chosen or required."
+        },
+        "fileUpload": {
+          "type": "boolean",
+          "description": "A data file must be uploaded to this endpoint (for example to Fusion UCM) before a job runs."
+        }
+      }
+    }
+  }
+}

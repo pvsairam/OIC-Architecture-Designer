@@ -1,0 +1,314 @@
+{
+  "analysis": {
+    "status": "ready-with-assumptions",
+    "counts": {
+      "blocking": 0,
+      "important": 3,
+      "advisory": 0
+    },
+    "questions": [
+      {
+        "id": "source.0.metadata",
+        "priority": "important",
+        "question": "Can you provide the schema or a sample for the source 'Fusion ERP' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+        "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+        "kbRefs": [],
+        "field": "sources[0].metadata"
+      },
+      {
+        "id": "source.0.pagination",
+        "priority": "important",
+        "question": "Can the source 'Fusion ERP' return more records than one page (must the integration read several pages)?",
+        "why": "Fusion REST collections are paged with limit/offset and hasMore; a loop is needed when data spans pages.",
+        "kbRefs": [
+          "fusion.rest.pagination"
+        ],
+        "field": "processing.pagination"
+      },
+      {
+        "id": "target.0.metadata",
+        "priority": "important",
+        "question": "Can you provide the schema or a sample for the target 'Finance SFTP' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+        "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+        "kbRefs": [],
+        "field": "targets[0].metadata"
+      }
+    ],
+    "note": "'ready' means no known gaps in the checks above, not that the requirements are correct or complete in every respect."
+  },
+  "patternsConsidered": {
+    "matched": [
+      {
+        "id": "erp-export-deliver",
+        "name": "Deliver an ERP Cloud export when the completion callback arrives",
+        "authority": "design-heuristic",
+        "specificity": 10,
+        "why": []
+      }
+    ],
+    "rejected": [
+      {
+        "id": "file-to-api-per-record",
+        "name": "File from SFTP/FTP (under 10 MB), processed record by record into an API",
+        "authority": "design-heuristic",
+        "specificity": 9,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "no source of kind ['ftpServer']",
+          "no target of kind ['restApi', 'soapService', 'erpCloud', 'hcmCloud', 'scmCloud', 'database', 'other']",
+          "iteration 'none' not in ['perRecord']",
+          "max file size 30 MB not below 10"
+        ]
+      },
+      {
+        "id": "file-to-api-segments",
+        "name": "Large file from SFTP/FTP read in segments, record by record into an API",
+        "authority": "design-heuristic",
+        "specificity": 9,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "no source of kind ['ftpServer']",
+          "no target of kind ['restApi', 'soapService', 'erpCloud', 'hcmCloud', 'scmCloud', 'database', 'other']",
+          "iteration 'none' not in ['perRecord']"
+        ]
+      },
+      {
+        "id": "file-to-erp-fbdi",
+        "name": "File transferred to Oracle ERP/SCM Cloud through file-based data import (FBDI)",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "trigger 'event' not in ['schedule', 'file']",
+          "no source of kind ['ftpServer']",
+          "no target of kind ['erpCloud', 'scmCloud']",
+          "target mechanism ['None'] not in ['fbdi']"
+        ]
+      },
+      {
+        "id": "file-to-hcm-hdl",
+        "name": "File transferred to Oracle HCM Cloud with HCM Data Loader (HDL)",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "trigger 'event' not in ['schedule', 'file']",
+          "no source of kind ['ftpServer']",
+          "no target of kind ['hcmCloud']",
+          "target mechanism ['None'] not in ['hdl']"
+        ]
+      },
+      {
+        "id": "erp-ess-job-chain",
+        "name": "Upload a data file and run a (non-FBDI) ESS job, polling until it finishes",
+        "authority": "kb",
+        "specificity": 6,
+        "why": [
+          "trigger 'event' not in ['schedule', 'rest', 'file']",
+          "no target of kind ['erpCloud', 'scmCloud']",
+          "target mechanism ['None'] not in ['ess']"
+        ]
+      },
+      {
+        "id": "erp-bip-export-submit",
+        "name": "Start a BI Publisher based export in ERP Cloud (ExportBulkData) and receive a callback",
+        "authority": "kb",
+        "specificity": 6,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "no target of kind ['erpCloud', 'scmCloud']",
+          "target mechanism ['None'] not in ['bip']"
+        ]
+      },
+      {
+        "id": "paginated-api-pull",
+        "name": "Scheduled pull from a paged API, processed per record into a target",
+        "authority": "design-heuristic",
+        "specificity": 5,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "iteration 'none' not in ['perRecord']",
+          "pagination 'unknown' not in ['required']"
+        ]
+      },
+      {
+        "id": "scheduled-api-sync",
+        "name": "Scheduled pull from one system, push to another, per record",
+        "authority": "design-heuristic",
+        "specificity": 5,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "iteration 'none' not in ['perRecord']"
+        ]
+      },
+      {
+        "id": "hcm-atom-feed-to-api",
+        "name": "Poll an HCM Atom feed on a schedule and forward each entry",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "no source of kind ['hcmCloud']",
+          "source mechanism ['bip'] not in ['atomFeed']"
+        ]
+      },
+      {
+        "id": "hcm-extract-to-sftp",
+        "name": "Collect an HCM extract delivered to UCM and write it to SFTP",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "trigger 'event' not in ['schedule']",
+          "no source of kind ['hcmCloud']",
+          "source mechanism ['bip'] not in ['extract']"
+        ]
+      },
+      {
+        "id": "event-driven-forward",
+        "name": "Business event received and forwarded to a target",
+        "authority": "design-heuristic",
+        "specificity": 9,
+        "why": [
+          "source mechanism ['bip'] not in [None, 'businessEvent', 'unknown']"
+        ]
+      },
+      {
+        "id": "rest-sync-proxy",
+        "name": "Synchronous API in front of a target service",
+        "authority": "design-heuristic",
+        "specificity": 5,
+        "why": [
+          "trigger 'event' not in ['rest', 'soap']",
+          "responseMode 'unknown' not in ['synchronous']"
+        ]
+      },
+      {
+        "id": "rest-async-receive",
+        "name": "Asynchronous receiver that forwards to a target",
+        "authority": "design-heuristic",
+        "specificity": 4,
+        "why": [
+          "trigger 'event' not in ['rest', 'soap']",
+          "responseMode 'unknown' not in ['asynchronous', 'none']"
+        ]
+      },
+      {
+        "id": "sync-front-async-child",
+        "name": "Immediate synchronous answer, long work handed to an asynchronous child integration",
+        "authority": "design-heuristic",
+        "specificity": 3,
+        "why": [
+          "trigger 'event' not in ['rest', 'soap']",
+          "responseMode 'unknown' not in ['synchronous']",
+          "expected run time None min below 2"
+        ]
+      },
+      {
+        "id": "route-by-condition",
+        "name": "Route a message to different targets by condition",
+        "authority": "design-heuristic",
+        "specificity": 2,
+        "why": [
+          "routing rules required"
+        ]
+      },
+      {
+        "id": "parallel-multi-target",
+        "name": "Deliver to several targets at the same time",
+        "authority": "design-heuristic",
+        "specificity": 3,
+        "why": [
+          "fanOut None not in ['parallel']",
+          "1 target(s) outside {'min': 2, 'max': 5}"
+        ]
+      },
+      {
+        "id": "persist-then-process-intake",
+        "name": "Persist incoming requests first, process them later (resilient intake)",
+        "authority": "official-sample",
+        "specificity": 4,
+        "why": [
+          "trigger 'event' not in ['rest', 'soap']",
+          "no target of kind ['database']",
+          "responseMode 'unknown' not in ['asynchronous', 'none']",
+          "duplicatePrevention 'unknown' not in ['required']"
+        ]
+      }
+    ]
+  },
+  "status": "designed",
+  "pattern": {
+    "id": "erp-export-deliver",
+    "name": "Deliver an ERP Cloud export when the completion callback arrives",
+    "authority": "design-heuristic",
+    "constraints": [
+      "Business events are not supported on private endpoints.",
+      "The ERP Cloud adapter does not support downloading files from UCM (documented), so the download is modelled with a separate REST connection; confirm the Fusion service and operation."
+    ],
+    "kbRefs": [
+      "fusion.rest.export-bulk",
+      "adapter.erp.operations",
+      "adapter.erp.private",
+      "adapter.erp.files"
+    ]
+  },
+  "adapters": [
+    {
+      "connection": "c_trigger",
+      "name": "Fusion ERP",
+      "adapter": {
+        "type": "oracle-erp-cloud",
+        "family": "erpCloud"
+      },
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "kbRefs": [
+        "adapter.erp.scope",
+        "adapter.erp.operations",
+        "adapter.erp.private"
+      ]
+    },
+    {
+      "connection": "c_source_download",
+      "name": "Fusion ERP (download service)",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.invoke-security",
+        "adapter.rest.payloads",
+        "adapter.rest.private",
+        "adapter.rest.retry-504"
+      ]
+    },
+    {
+      "connection": "c_target",
+      "name": "Finance SFTP",
+      "adapter": {
+        "type": "ftp",
+        "family": "ftp"
+      },
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "adapter.ftp.protocols",
+        "adapter.ftp.formats",
+        "adapter.ftp.size",
+        "adapter.ftp.access",
+        "adapter.ftp.restrictions"
+      ]
+    }
+  ]
+}

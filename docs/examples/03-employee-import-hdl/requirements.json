@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Monthly employee data load",
+  "goal": "Load the monthly worker file from SFTP into Oracle HCM with HCM Data Loader.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "monthly day 2 02:00 UTC"
+  },
+  "sources": [
+    {
+      "system": "Partner SFTP",
+      "kind": "ftpServer",
+      "dataFormat": "csv",
+      "auth": "ssh key",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "protocol": "sftp"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Fusion HCM",
+      "kind": "hcmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "hdl"
+    }
+  ],
+  "processing": {
+    "iteration": "batch"
+  },
+  "volume": {
+    "recordsPerRun": 30000,
+    "maxFileSizeMB": 25
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "failFast"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

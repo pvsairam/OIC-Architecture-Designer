@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Shipment status service",
+  "goal": "Provide a SOAP service that returns shipment status from the carrier REST API synchronously.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "soap"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Carrier API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": true,
+        "kind": "sampleJson",
+        "file": "order_sample.json"
+      }
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "expectedRunMinutes": 0.1
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "responseMode": "synchronous"
+}

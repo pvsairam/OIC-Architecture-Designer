@@ -1,0 +1,22 @@
+{
+  "status": "ready-with-assumptions",
+  "counts": {
+    "blocking": 0,
+    "important": 1,
+    "advisory": 0
+  },
+  "questions": [
+    {
+      "id": "volume.records",
+      "priority": "important",
+      "question": "How many records per run?",
+      "why": "Volume decides between service calls and bulk (file-based) loading.",
+      "kbRefs": [
+        "fusion.fbdi.invoke",
+        "adapter.hcm.operations"
+      ],
+      "field": "volume.recordsPerRun"
+    }
+  ],
+  "note": "'ready' means no known gaps in the checks above, not that the requirements are correct or complete in every respect."
+}

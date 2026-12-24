@@ -1,0 +1,266 @@
+{
+  "analysis": {
+    "status": "ready",
+    "counts": {
+      "blocking": 0,
+      "important": 0,
+      "advisory": 0
+    },
+    "questions": [],
+    "note": "'ready' means no known gaps in the checks above, not that the requirements are correct or complete in every respect."
+  },
+  "patternsConsidered": {
+    "matched": [
+      {
+        "id": "file-to-erp-fbdi",
+        "name": "File transferred to Oracle ERP/SCM Cloud through file-based data import (FBDI)",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": []
+      }
+    ],
+    "rejected": [
+      {
+        "id": "file-to-api-per-record",
+        "name": "File from SFTP/FTP (under 10 MB), processed record by record into an API",
+        "authority": "design-heuristic",
+        "specificity": 9,
+        "why": [
+          "target mechanism ['fbdi'] not in ['restApi', 'soap', 'unknown', None]",
+          "iteration 'batch' not in ['perRecord']",
+          "max file size 40 MB not below 10"
+        ]
+      },
+      {
+        "id": "file-to-api-segments",
+        "name": "Large file from SFTP/FTP read in segments, record by record into an API",
+        "authority": "design-heuristic",
+        "specificity": 9,
+        "why": [
+          "target mechanism ['fbdi'] not in ['restApi', 'soap', 'unknown', None]",
+          "iteration 'batch' not in ['perRecord']"
+        ]
+      },
+      {
+        "id": "file-to-hcm-hdl",
+        "name": "File transferred to Oracle HCM Cloud with HCM Data Loader (HDL)",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "no target of kind ['hcmCloud']",
+          "target mechanism ['fbdi'] not in ['hdl']"
+        ]
+      },
+      {
+        "id": "erp-ess-job-chain",
+        "name": "Upload a data file and run a (non-FBDI) ESS job, polling until it finishes",
+        "authority": "kb",
+        "specificity": 6,
+        "why": [
+          "target mechanism ['fbdi'] not in ['ess']"
+        ]
+      },
+      {
+        "id": "erp-bip-export-submit",
+        "name": "Start a BI Publisher based export in ERP Cloud (ExportBulkData) and receive a callback",
+        "authority": "kb",
+        "specificity": 6,
+        "why": [
+          "target mechanism ['fbdi'] not in ['bip']"
+        ]
+      },
+      {
+        "id": "erp-export-deliver",
+        "name": "Deliver an ERP Cloud export when the completion callback arrives",
+        "authority": "design-heuristic",
+        "specificity": 10,
+        "why": [
+          "trigger 'schedule' not in ['event']",
+          "trigger system kind None not in ['erpCloud', 'scmCloud']",
+          "no target of kind ['ftpServer', 'restApi']",
+          "source mechanism ['None'] not in ['bip']"
+        ]
+      },
+      {
+        "id": "paginated-api-pull",
+        "name": "Scheduled pull from a paged API, processed per record into a target",
+        "authority": "design-heuristic",
+        "specificity": 5,
+        "why": [
+          "no source of kind ['restApi', 'erpCloud', 'hcmCloud', 'scmCloud', 'soapService']",
+          "iteration 'batch' not in ['perRecord']",
+          "pagination 'unknown' not in ['required']"
+        ]
+      },
+      {
+        "id": "scheduled-api-sync",
+        "name": "Scheduled pull from one system, push to another, per record",
+        "authority": "design-heuristic",
+        "specificity": 5,
+        "why": [
+          "no source of kind ['restApi', 'soapService', 'erpCloud', 'hcmCloud', 'scmCloud', 'database', 'other']",
+          "iteration 'batch' not in ['perRecord']"
+        ]
+      },
+      {
+        "id": "hcm-atom-feed-to-api",
+        "name": "Poll an HCM Atom feed on a schedule and forward each entry",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "no source of kind ['hcmCloud']",
+          "source mechanism ['None'] not in ['atomFeed']"
+        ]
+      },
+      {
+        "id": "hcm-extract-to-sftp",
+        "name": "Collect an HCM extract delivered to UCM and write it to SFTP",
+        "authority": "design-heuristic",
+        "specificity": 7,
+        "why": [
+          "no source of kind ['hcmCloud']",
+          "no target of kind ['ftpServer']",
+          "source mechanism ['None'] not in ['extract']"
+        ]
+      },
+      {
+        "id": "event-driven-forward",
+        "name": "Business event received and forwarded to a target",
+        "authority": "design-heuristic",
+        "specificity": 9,
+        "why": [
+          "trigger 'schedule' not in ['event']",
+          "trigger system kind None not in ['erpCloud', 'scmCloud', 'hcmCloud']"
+        ]
+      },
+      {
+        "id": "rest-sync-proxy",
+        "name": "Synchronous API in front of a target service",
+        "authority": "design-heuristic",
+        "specificity": 5,
+        "why": [
+          "trigger 'schedule' not in ['rest', 'soap']",
+          "responseMode 'unknown' not in ['synchronous']"
+        ]
+      },
+      {
+        "id": "rest-async-receive",
+        "name": "Asynchronous receiver that forwards to a target",
+        "authority": "design-heuristic",
+        "specificity": 4,
+        "why": [
+          "trigger 'schedule' not in ['rest', 'soap']",
+          "responseMode 'unknown' not in ['asynchronous', 'none']"
+        ]
+      },
+      {
+        "id": "sync-front-async-child",
+        "name": "Immediate synchronous answer, long work handed to an asynchronous child integration",
+        "authority": "design-heuristic",
+        "specificity": 3,
+        "why": [
+          "trigger 'schedule' not in ['rest', 'soap']",
+          "responseMode 'unknown' not in ['synchronous']",
+          "expected run time None min below 2"
+        ]
+      },
+      {
+        "id": "route-by-condition",
+        "name": "Route a message to different targets by condition",
+        "authority": "design-heuristic",
+        "specificity": 2,
+        "why": [
+          "trigger 'schedule' not in ['rest', 'soap', 'event']",
+          "routing rules required"
+        ]
+      },
+      {
+        "id": "parallel-multi-target",
+        "name": "Deliver to several targets at the same time",
+        "authority": "design-heuristic",
+        "specificity": 3,
+        "why": [
+          "fanOut None not in ['parallel']",
+          "1 target(s) outside {'min': 2, 'max': 5}"
+        ]
+      },
+      {
+        "id": "persist-then-process-intake",
+        "name": "Persist incoming requests first, process them later (resilient intake)",
+        "authority": "official-sample",
+        "specificity": 4,
+        "why": [
+          "trigger 'schedule' not in ['rest', 'soap']",
+          "no target of kind ['database']",
+          "responseMode 'unknown' not in ['asynchronous', 'none']",
+          "duplicatePrevention 'unknown' not in ['required']"
+        ]
+      }
+    ]
+  },
+  "status": "designed",
+  "pattern": {
+    "id": "file-to-erp-fbdi",
+    "name": "File transferred to Oracle ERP/SCM Cloud through file-based data import (FBDI)",
+    "authority": "design-heuristic",
+    "constraints": [
+      "The FBDI invoke operation, its ZIP/CSV/manifest input and the callback are documented; how the file reaches the invoke (for example mapping a file reference from the FTP adapter) is not documented in the pages read and must be confirmed.",
+      "The import ZIP must contain a CSV data file and a manifest/properties file with the job name and parameters.",
+      "Completion is signalled by a business event: build a separate callback integration (or enable the callback option).",
+      "UCM uploads up to 1 GB are documented, but unzip/virus scan can fail on ERP size limits."
+    ],
+    "kbRefs": [
+      "adapter.ftp.roles",
+      "fusion.fbdi.invoke",
+      "fusion.fbdi.callback",
+      "adapter.erp.files",
+      "adapter.erp.scope",
+      "limits.adapters.ftp"
+    ]
+  },
+  "adapters": [
+    {
+      "connection": "c_source",
+      "name": "Partner SFTP",
+      "adapter": {
+        "type": "ftp",
+        "family": "ftp"
+      },
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "adapter.ftp.protocols",
+        "adapter.ftp.formats",
+        "adapter.ftp.size",
+        "adapter.ftp.access",
+        "adapter.ftp.restrictions"
+      ]
+    },
+    {
+      "connection": "c_target",
+      "name": "Fusion ERP",
+      "adapter": {
+        "type": "oracle-erp-cloud",
+        "family": "erpCloud"
+      },
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "kbRefs": [
+        "adapter.erp.scope",
+        "adapter.erp.security",
+        "adapter.erp.operations",
+        "adapter.erp.files",
+        "adapter.erp.mtom",
+        "adapter.erp.private",
+        "adapter.erp.restrictions"
+      ]
+    }
+  ]
+}

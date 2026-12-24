@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Oracle Knowledge Base file",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "topic",
+    "product",
+    "entries"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "topic": {
+      "type": "string"
+    },
+    "product": {
+      "const": "Oracle Integration 3"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "source",
+          "verification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 600,
+            "description": "Paraphrase of the documented fact, never a long quotation."
+          },
+          "caveats": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "appliesFrom": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+){0,2}$",
+            "description": "OIC version from which the statement holds, only if the documentation says so."
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "title",
+              "retrieved"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https://(docs\\.oracle\\.com/|github\\.com/oracle/)"
+              },
+              "title": {
+                "type": "string"
+              },
+              "retrieved": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "docRelease": {
+                "type": "string",
+                "description": "Part number / month shown on the documentation, when visible."
+              }
+            }
+          },
+          "verification": {
+            "enum": [
+              "fetched",
+              "fetched-summary"
+            ],
+            "description": "fetched = the reader returned the page's own text and the fact was located in it; fetched-summary = the reader summarised the page. Search-engine summaries are NOT accepted as evidence."
+          }
+        }
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Topics researched but NOT found; the skill must not fill these from memory."
+    }
+  }
+}

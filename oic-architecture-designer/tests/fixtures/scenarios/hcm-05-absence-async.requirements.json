@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Absence intake",
+  "goal": "Receive absence requests asynchronously from the time clock and create them in Oracle HCM.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion HCM",
+      "kind": "hcmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {},
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "restricted"
+  },
+  "responseMode": "asynchronous"
+}

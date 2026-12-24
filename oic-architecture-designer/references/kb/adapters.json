@@ -1,0 +1,460 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "adapters",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "adapter.rest.roles",
+      "tags": [
+        "rest"
+      ],
+      "statement": "The REST adapter exposes an integration as a REST API (trigger) or consumes REST APIs (invoke); both support GET, PUT, POST, DELETE and PATCH, and a trigger can process requests asynchronously.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.rest.trigger-security",
+      "tags": [
+        "rest",
+        "security"
+      ],
+      "statement": "Trigger security options are Basic Auth, OAuth token-based and JWT-based authentication over enforced HTTPS; CORS is supported.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.rest.invoke-security",
+      "tags": [
+        "rest",
+        "security"
+      ],
+      "statement": "Invoke security policies include HTTP Basic, several OAuth variants, AWS Signature V4, multi key, OCI signature, JWT assertions, resource principal session token, one-way and two-way SSL (mTLS via the agent) and unprotected APIs.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.rest.payloads",
+      "tags": [
+        "rest"
+      ],
+      "statement": "Payloads can be JSON (homogeneous and multidimensional arrays), XML, binary or URL-form-encoded; multipart/mixed and multipart/form-data are supported in both directions; schema inputs are sample JSON, sample XML (up to 3 MB, one or no namespace), XSD in a ZIP, and OpenAPI/Swagger for invoke.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.rest.limits",
+      "tags": [
+        "rest",
+        "limits"
+      ],
+      "statement": "Structured trigger requests above the service limit return HTTP 413 (attachments are not subject to that cap); outbound responses with attachments above 1 GB return 413.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Numeric values are in the limits entries (limits.adapters.rest)."
+      ]
+    },
+    {
+      "id": "adapter.rest.private",
+      "tags": [
+        "rest",
+        "network"
+      ],
+      "statement": "Private endpoints are supported for REST invoke only, not for triggers; the OCI Signature V1 and OCI Service Invocation policies do not support private endpoints.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.rest.restrictions",
+      "tags": [
+        "rest"
+      ],
+      "statement": "REST restrictions include: no TLS 1.3 inbound, no NTLM or digest authentication for invokes, query parameters are encoded automatically (do not pre-encode), async one-way triggers always return HTTP 201, the HTTP status cannot be customised for 204 or trigger errors, and JSON control characters U+0000-U+001F are not allowed.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-restrctions.html",
+        "title": "REST Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.rest.retry-504",
+      "tags": [
+        "rest",
+        "retry",
+        "duplicates"
+      ],
+      "statement": "By default the REST invoke retries HTTP 504 responses three times for synchronous calls; the option 'Disable Automatic Retries of HTTP 504 Errors' turns this off to avoid re-processing requests the endpoint already handled.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-capabilities.html",
+        "title": "REST Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.soap.roles",
+      "tags": [
+        "soap"
+      ],
+      "statement": "The SOAP adapter acts as trigger or invoke with synchronous request/response, one-way and asynchronous-with-callback (WS-Addressing) styles, WSDL-based XML payloads, and MTOM attachments up to 1 GB on invoke (a trigger cannot accept attachments).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/soap-adapter/oracle-soap-adapter-capabilities.html",
+        "title": "SOAP Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45611-28, September 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.soap.security",
+      "tags": [
+        "soap",
+        "security"
+      ],
+      "statement": "SOAP trigger security: HTTP Basic, WS-Username token, OAuth 2.0 and SAML over HTTPS only; invoke: unprotected, HTTP Basic, WS-Username token, OAuth client credentials / authorization code, JWT client/user assertion and two-way SSL.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/soap-adapter/oracle-soap-adapter-capabilities.html",
+        "title": "SOAP Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45611-28, September 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.soap.restrictions",
+      "tags": [
+        "soap"
+      ],
+      "statement": "SOAP restrictions include: no private endpoint for triggers, no TLS 1.3, no invoke of SAML-secured endpoints, no RPC-style WSDL binding, no NTLM, and a trigger or callback invoke cannot be switched between asynchronous and synchronous after creation.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/soap-adapter/soap-adapter-restrictions.html",
+        "title": "SOAP Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45611-28, September 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.db.operations",
+      "tags": [
+        "database"
+      ],
+      "statement": "The Oracle AI Database adapter (guide path database-adapter) supports select, insert, update and delete, SQL statements (PureSQL), stored procedures, multi-record insert/update, and polling for new or updated records with distributed polling, multithreading and a logical-delete strategy.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/database-adapter/oracle-database-adapter-capabilities.html",
+        "title": "Oracle AI Database Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45575-19, September 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Security policies were not read; polling order is not maintained."
+      ]
+    },
+    {
+      "id": "adapter.db.restrictions",
+      "tags": [
+        "database"
+      ],
+      "statement": "Database adapter restrictions include a 240-second limit per stored-procedure/PureSQL/table operation, no order guarantee while polling, no overloaded procedures, polled messages above 10 MB set to REJECTED, and schema names with hyphens unsupported.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/database-adapter/oracle-database-adapter-restrictions.html",
+        "title": "Oracle AI Database Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45575-19, September 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.db.family",
+      "tags": [
+        "database"
+      ],
+      "statement": "Separate Oracle Integration 3 guides exist for the Oracle AI Database adapter (on-premises via connectivity agent), Database Cloud Service, MySQL and PostgreSQL adapters; guides for Autonomous Database and SQL Server were not found at the guessed paths.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/database-adapter/",
+        "title": "Using the Oracle AI Database Adapter with Oracle Integration 3",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45575-19, September 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Capabilities of the MySQL, PostgreSQL and Database Cloud Service adapters were not read."
+      ]
+    },
+    {
+      "id": "adapter.ftp.roles",
+      "tags": [
+        "ftp"
+      ],
+      "statement": "The FTP adapter can be a trigger or an invoke and offers List, Read, Write, Download, Move and Delete file operations (all synchronous in integrations), NLST and descending-order listing, and polling with source, ignore and rejection directories and archive/move/delete after processing.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/ftp-adapter/ftp-adapter-capabilities.html",
+        "title": "FTP Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45554-32, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.ftp.protocols",
+      "tags": [
+        "ftp",
+        "security"
+      ],
+      "statement": "Supported protocols are FTP, SFTP and FTP over SSL (implicit and explicit); SFTP supports host key, public key and multilevel authentication (PEM keys), and FTPS needs a PKCS12 certificate.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/ftp-adapter/ftp-adapter-capabilities.html",
+        "title": "FTP Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45554-32, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.ftp.formats",
+      "tags": [
+        "ftp"
+      ],
+      "statement": "Schema options are sample delimited (CSV with space, comma, semicolon, pipe or tab), XSD, sample XML and sample JSON (homogeneous arrays only); ZIP and GZIP, and PGP encrypt/decrypt/sign/verify, are supported.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/ftp-adapter/ftp-adapter-capabilities.html",
+        "title": "FTP Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45554-32, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "PGP processing in the adapter applies to publicly reachable servers; privately hosted servers need pre-processing outside the adapter."
+      ]
+    },
+    {
+      "id": "adapter.ftp.size",
+      "tags": [
+        "ftp",
+        "limits"
+      ],
+      "statement": "Schema-less polling accepts files up to 1 GB and streaming is supported; schema-based inbound polling is limited to 100 MB.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/ftp-adapter/ftp-adapter-restrictions.html",
+        "title": "FTP Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45554-32, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.ftp.access",
+      "tags": [
+        "ftp",
+        "network"
+      ],
+      "statement": "FTP servers can be reached over the public internet, through a private endpoint (no agent) or through a connectivity agent (needed for private SFTP/FTP servers; encryption supported).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/ftp-adapter/ftp-adapter-capabilities.html",
+        "title": "FTP Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45554-32, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.ftp.restrictions",
+      "tags": [
+        "ftp"
+      ],
+      "statement": "FTP restrictions include: two integrations cannot process the same folder, non-ASCII file names are unsupported for FTP/FTPS, detached-signature verification fails, IBM FTP servers are unsupported, and with the connectivity agent Unzip in Download File is unavailable.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/ftp-adapter/ftp-adapter-restrictions.html",
+        "title": "FTP Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45554-32, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.erp.scope",
+      "tags": [
+        "erp",
+        "scm"
+      ],
+      "statement": "The Oracle ERP Cloud adapter covers ERP and, through the same adapter, Supply Chain Management and Procurement events and web services; no separate SCM adapter appears in the guides read. HCM integrations should use the HCM adapter even if HCM APIs show up in the ERP adapter.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-adapter-capabilities.html",
+        "title": "Oracle ERP Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.erp.security",
+      "tags": [
+        "erp",
+        "security"
+      ],
+      "statement": "ERP Cloud adapter security policies are Username Password Token (with or without PGP key support), OAuth Authorization Code Credentials and OAuth using JWT User Assertion.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-adapter-capabilities.html",
+        "title": "Oracle ERP Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "adapter.erp.operations",
+      "tags": [
+        "erp"
+      ],
+      "statement": "The adapter invokes business (REST) objects with child resources and flexfields, dynamic REST endpoints through HATEOAS links, SOAP services, file upload to UCM, and subscribes to business events (including SCM, Procurement, Financials and PPM events); it cannot run SQL (use a BI Publisher report instead).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-adapter-capabilities.html",
+        "title": "Oracle ERP Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.erp.files",
+      "tags": [
+        "erp"
+      ],
+      "statement": "File uploads go to UCM (MTOM by default, BASE64 fallback) and up to 1 GB can be uploaded, though unzip or virus scan can fail on ERP size limits; downloading files from UCM is not supported.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-restrctions.html",
+        "title": "Oracle ERP Cloud Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.erp.mtom",
+      "tags": [
+        "erp"
+      ],
+      "statement": "MTOM attachments are the default for ErpIntegrationService, ErpObjectAttachmentService and GenericSOAPService on new connections from release 25.02.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-adapter-capabilities.html",
+        "title": "Oracle ERP Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary",
+      "appliesFrom": "25.02"
+    },
+    {
+      "id": "adapter.erp.private",
+      "tags": [
+        "erp",
+        "network"
+      ],
+      "statement": "Private endpoints are supported without a connectivity agent but do not support ERP business events.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-adapter-capabilities.html",
+        "title": "Oracle ERP Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.erp.restrictions",
+      "tags": [
+        "erp"
+      ],
+      "statement": "ERP adapter restrictions: the SubmitJobwithOutput operation is being deprecated (use ExportBulkData to submit BI Publisher jobs with a callback), and UCM download is not supported.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/oracle-erp-cloud-restrctions.html",
+        "title": "Oracle ERP Cloud Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "adapter.hcm.operations",
+      "tags": [
+        "hcm"
+      ],
+      "statement": "The HCM Cloud adapter invokes business resource (REST) APIs, supports HCM Data Loader (HDL) bulk loading, HCM extracts delivered to UCM (needs a user-defined XML schema for a stage file), Atom feed subscription with scheduled polling, and a set of SOAP services; it supports private endpoints without an agent.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/hcm-adapter/oracle-hcm-cloud-adapter-capabilities.html",
+        "title": "Oracle HCM Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45583-22, May 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "adapter.hcm.security",
+      "tags": [
+        "hcm",
+        "security"
+      ],
+      "statement": "HCM adapter security policies: Username Password Token (with or without PGP key support), OAuth Authorization Code Credentials and OAuth using JWT User Assertion.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/hcm-adapter/oracle-hcm-cloud-adapter-capabilities.html",
+        "title": "Oracle HCM Cloud Adapter Capabilities",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45583-22, May 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "adapter.hcm.restrictions",
+      "tags": [
+        "hcm"
+      ],
+      "statement": "HCM restrictions: the SCIM REST API is not discoverable (use the REST adapter), UCM download is not supported, and Oracle Applications Cloud REST framework versions 6 and above are not supported by the adapter.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/hcm-adapter/oracle-hcm-cloud-restrctions.html",
+        "title": "Oracle HCM Cloud Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45583-22, May 2026"
+      },
+      "verification": "fetched-summary"
+    }
+  ],
+  "gaps": [
+    "Capabilities of the MySQL, PostgreSQL, Database Cloud Service and Autonomous database adapters; security policies of the Oracle AI Database adapter.",
+    "Archive type identifiers (applicationTypeRef) for every adapter except rest and ftp.",
+    "ERP adapter REST/SOAP operation tables and the ESS callback payload fields (outside the text read).",
+    "HCM business events, HDL file-size limits and HDL zip requirements on the HCM adapter pages."
+  ]
+}

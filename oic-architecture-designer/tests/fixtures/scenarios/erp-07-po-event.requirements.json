@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Purchase order event relay",
+  "goal": "Forward each Purchase Order event raised by Oracle Procurement to the supplier portal API.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "event",
+    "systemKind": "scmCloud",
+    "system": "Fusion Procurement",
+    "eventName": "Purchase Order Event"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Supplier Portal API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {},
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  }
+}
