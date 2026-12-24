@@ -57,7 +57,7 @@ def main() -> int:
         for m in e.errors[:15]:
             print("  ", m, file=sys.stderr)
         return 2
-    pathlib.Path(a.output).write_text(html, encoding="utf8")
+    pathlib.Path(a.output).write_text(html, encoding="utf8", newline="\n")
     print(f"wrote {a.output}")
     return 0
 

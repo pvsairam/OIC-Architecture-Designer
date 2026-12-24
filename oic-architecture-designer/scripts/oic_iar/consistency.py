@@ -116,6 +116,16 @@ def check_bundle(req: dict, model: dict, guide_md: str, bundle: dict, mapping_sp
     own = re.sub(r"does not mean the design is correct or defect-free", "", own)
     if re.search(r"(?i)\bguarantee[sd]?\b|\bdefect[- ]free\b", own):
         bad("overclaim", "guide contains an over-claim")
+    # C10 everything the requirements demand but the diagram lacks is reported, not hidden
+    from .design import incomplete_items
+    for item in incomplete_items(req, model):
+        if item not in guide_md: bad("incomplete-item-unreported", "required but missing from the diagram, and not reported in the guide: %s" % item[:90])
+    # C11 the connection table and the security recommendations must agree about what the KB documents
+    rec_ids = {r["id"] for r in recs}
+    for c in conns:
+        has = [k for k in c.get("kbRefs", []) if k.rsplit(".", 1)[-1] in ("security", "trigger-security", "invoke-security", "protocols") and kb.get(k)]
+        if has and "rec.security.unverified.%s" % c["id"] in rec_ids:
+            bad("security-policy-discrepancy", "connection %r lists documented security options (%s) but the recommendations say they are not covered" % (c.get("displayName", c["id"]), has[0]))
     # C9 duplicated ids / dangling references inside the model are caught by validation; here: review status sanity
     if rev["status"] == "no-findings" and any(n.get("needs") for n in nodes): bad("review-optimistic", "review says no findings but open items exist")
     return f

@@ -1,0 +1,29 @@
+{
+  "status": "ok",
+  "counts": {
+    "mappings": 3,
+    "verified": 3,
+    "unverified": 0
+  },
+  "issues": [
+    {
+      "mapping": "m1",
+      "severity": "info",
+      "code": "inferred-type",
+      "message": "a field type was inferred from a sample, not a schema"
+    },
+    {
+      "mapping": "m2",
+      "severity": "info",
+      "code": "inferred-type",
+      "message": "a field type was inferred from a sample, not a schema"
+    },
+    {
+      "mapping": "m3",
+      "severity": "info",
+      "code": "inferred-type",
+      "message": "a field type was inferred from a sample, not a schema"
+    }
+  ],
+  "note": "Verification checks field existence, type compatibility and cardinality against the supplied catalogs only; it does not check business rules or transformation logic."
+}

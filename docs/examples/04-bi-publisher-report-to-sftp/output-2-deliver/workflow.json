@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "requirements",
+    "redactionApplied": true,
+    "oicVersion": "26.01"
+  },
+  "integration": {
+    "name": "Payables register report delivery",
+    "description": "When the ERP export finishes, fetch the output and write it to the finance SFTP folder.",
+    "style": "appDrivenOrchestration",
+    "messageExchangePattern": "unknown"
+  },
+  "connections": [
+    {
+      "id": "c_trigger",
+      "displayName": "Fusion ERP",
+      "adapter": {
+        "type": "oracle-erp-cloud",
+        "family": "erpCloud"
+      },
+      "usage": "trigger",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "trigger"
+      },
+      "access": "unknown",
+      "kbRefs": [
+        "adapter.erp.scope",
+        "adapter.erp.operations",
+        "adapter.erp.private"
+      ]
+    },
+    {
+      "id": "c_source_download",
+      "displayName": "Fusion ERP (download service)",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "source_download"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.invoke-security",
+        "adapter.rest.payloads",
+        "adapter.rest.private",
+        "adapter.rest.retry-504"
+      ]
+    },
+    {
+      "id": "c_target",
+      "displayName": "Finance SFTP",
+      "adapter": {
+        "type": "ftp",
+        "family": "ftp"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "adapter.ftp.protocols",
+        "adapter.ftp.formats",
+        "adapter.ftp.size",
+        "adapter.ftp.access",
+        "adapter.ftp.restrictions"
+      ]
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "eventTrigger",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-export-deliver"
+        },
+        "status": "proposed",
+        "needs": [
+          "select operation / endpoint configuration"
+        ],
+        "connectionRef": "c_trigger",
+        "label": {
+          "text": "Fusion ERP",
+          "from": "endpointName"
+        },
+        "kbRefs": [
+          "adapter.erp.scope",
+          "adapter.erp.operations",
+          "adapter.erp.private"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-export-deliver"
+        },
+        "status": "proposed",
+        "needs": [
+          "select operation / endpoint configuration"
+        ],
+        "description": "fetch the exported ZIP by document id (getDocumentForDocumentId); the ERP Cloud adapter cannot download from UCM, so this call uses a separate REST connection to the Fusion service",
+        "connectionRef": "c_source_download",
+        "label": {
+          "text": "Download export output",
+          "from": "kindDefault"
+        },
+        "kbRefs": [
+          "adapter.rest.roles",
+          "adapter.rest.invoke-security",
+          "adapter.rest.payloads",
+          "adapter.rest.private",
+          "adapter.rest.retry-504"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "map",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-export-deliver"
+        },
+        "status": "proposed",
+        "needs": [
+          "source-to-target mapping (see mapping specification)"
+        ],
+        "label": {
+          "text": "Map to Finance SFTP",
+          "from": "derived"
+        },
+        "mapTarget": "Finance SFTP"
+      },
+      {
+        "id": "n4",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-export-deliver"
+        },
+        "status": "proposed",
+        "needs": [
+          "select operation / endpoint configuration"
+        ],
+        "connectionRef": "c_target",
+        "label": {
+          "text": "Invoke Finance SFTP",
+          "from": "derived"
+        },
+        "kbRefs": [
+          "adapter.ftp.roles",
+          "adapter.ftp.protocols",
+          "adapter.ftp.formats",
+          "adapter.ftp.size",
+          "adapter.ftp.access",
+          "adapter.ftp.restrictions"
+        ]
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "level": "info",
+      "message": "Proposed design from pattern 'erp-export-deliver' (authority: design-heuristic). Not validated against an Oracle Integration instance."
+    },
+    {
+      "level": "info",
+      "message": "adapter for trigger 'Fusion ERP' is documentation-verified, but its archive type id was never observed in a real .iar: extraction of existing archives using it is unconfirmed.",
+      "nodeRef": "c_trigger"
+    },
+    {
+      "level": "info",
+      "message": "open item for pattern 'erp-export-deliver': document id handling"
+    },
+    {
+      "level": "warning",
+      "message": "Incomplete implementation item: a failure notification is required, but the diagram has no Notification action. Add one in the fault path and decide the recipients."
+    },
+    {
+      "level": "warning",
+      "message": "Incomplete implementation item: the recovery approach 'manual' is required, but the diagram does not draw a recovery path. Describe and test it separately."
+    },
+    {
+      "level": "warning",
+      "message": "Incomplete implementation item: retry on transient failures is required, but the diagram has no retry logic. Configure retry on the invoke (see the retry recommendation)."
+    }
+  ]
+}

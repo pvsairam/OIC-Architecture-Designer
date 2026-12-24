@@ -1,4 +1,4 @@
-# Validation report — v0.1.0-beta (2026-12-24)
+# Validation report: v0.1.0-beta (2026-12-24)
 
 Scope: cross-platform packaging, installation tests, fresh natural-language beta tests, distribution hygiene. **Nothing has been published.** Evidence level is stated for every claim; untested platforms are listed explicitly in section 6.
 
@@ -25,7 +25,7 @@ Loose in `dist/`: `INSTALL.md`, `USAGE.md`, `TROUBLESHOOTING.md`, `LIMITATIONS.m
 ## 4. Clean-environment installation tests (automated, 70 checks, 0 failed)
 Environment: Windows 11, **Python 3.14.10 only**. Each package is extracted into an empty temp directory and run in a brand-new virtualenv with **no packages** (no pip), isolated `HOME`, empty working directory.
 - structure per platform (documented location of `SKILL.md`; skill folder is the only zip root entry for Claude/ChatGPT); zip integrity; byte-identity; only documented wrapper files outside the skill folder; no tests/caches/private/archive/denylist files; no absolute user paths;
-- frontmatter valid against the claude.ai allow-list and Agent Skills limits; metadata version equals `VERSION`; `SKILL.md` ≤ 500 lines (73); every script parses with the Python **3.10 grammar** (`ast.parse(feature_version=(3,10))`; no 3.11+ APIs found by search — but only 3.14 was executed);
+- frontmatter valid against the claude.ai allow-list and Agent Skills limits; metadata version equals `VERSION`; `SKILL.md` ≤ 500 lines (73); every script parses with the Python **3.10 grammar** (`ast.parse(feature_version=(3,10))`; no 3.11+ APIs found by search, but only 3.14 was executed);
 - `selftest.py --no-network` passes (14 checks incl. offline diagram build, schema fail-closed, IAR extraction, hostile-archive rejection), the full pipeline runs from an empty directory, `kb_query.py` and `oic_review.py` work;
 - source package: its 90 unit tests pass in a package-free virtualenv.
 Claude Code additionally: `claude plugin validate` passes for marketplace and plugin; `marketplace add` + `install` succeed in an isolated config directory (user configuration untouched); `claude --plugin-dir … "/oic-architecture-designer:oic-architecture-designer run the self-test"` loaded the skill and reported `selftest: ALL PASSED`.
@@ -40,7 +40,7 @@ Method: for each prompt a brand-new project directory contained only the unzippe
 | T3 | SCM: hourly paged carrier pull (20k) → update delivery dates | implicit | pattern `paginated-api-pull`; named throughput as the main risk (40k calls/run), page cap, fault collection marked unverified |
 | T4 | "integrate our HR system with payroll" (vague) | implicit | **asked** 3 blocking + 10 important questions, wrote only a partial requirements file, designed nothing (correct behaviour) |
 | T5 | sync API, 12-minute run, resubmittable failures | implicit | run 1 exposed three tool defects (section 5.1); after fixes, run 2 blocked the as-stated request on 3 documented conflicts and proposed an asynchronous design with correct trigger, no upload step, global fault handler in guide |
-| T6 | Month-end report to SFTP (40 MB) | implicit | two flows (export submit + delivery on completion event); model flagged that the ERP adapter cannot download from UCM and the 20 MB JSON text limit — exposed a pattern defect (5.1) |
+| T6 | Month-end report to SFTP (40 MB) | implicit | two flows (export submit + delivery on completion event); model flagged that the ERP adapter cannot download from UCM and the 20 MB JSON text limit, exposed a pattern defect (5.1) |
 | T7 | SOAP service returning Fusion SCM inventory in ~2 s, 5,000 calls/h | implicit | single synchronous flow, drafted WSDL, reasoned that retries cannot fit 2 s, concurrency sizing from documented limits, no unverified claims; consistency clean |
 Eight runs, 26–32 tool-using turns each (T4: 6), about US$13 in total at API list prices as reported by the CLI. In every designed case the skill's own consistency check was clean after fixes; every model passed mandatory schema validation; every answer stated that the design was unbuilt/unverified and listed what could not be verified.
 
@@ -64,7 +64,7 @@ Eight runs, 26–32 tool-using turns each (T4: 6), about US$13 in total at API l
 | Python 3.10–3.13 | **not executed** (only 3.14 available); syntax checked against the 3.10 grammar |
 | macOS / Linux | **not executed** (Windows only); no OS-specific code, paths via `pathlib` |
 | Claude Code on other versions | only 2.1.332 |
-| Behaviour inside a real Oracle Integration instance | never tested — designs are proposals |
+| Behaviour inside a real Oracle Integration instance | never tested, designs are proposals |
 
 ## 7. Distribution hygiene
 - Release scan (`check_public_release.py`) over **every extracted package** with the private hashed denylist (identifiers from the supplied archives): **0 problems** for all five packages; also 0 for the repository tree.
@@ -80,12 +80,12 @@ See `LIMITATIONS.md`. In short: proposals only; knowledge-base gaps; two-flow so
 
 ## 10. Repository and CI preparation (added for the GitHub review)
 - **README** with architecture screenshots (anonymised renders), feature list, platform matrix, install and usage examples; `docs/PLATFORM_SUPPORT.md` documents tested and untested platforms.
-- **GitHub Actions** (`.github/workflows/`): `ci.yml` (Linux/Windows/macOS × Python 3.10–3.14: offline selftest, unit tests; differential validator test on one job; release packages built, `sha256sum -c`, **reproducibility check** (second build must have identical checksums), clean-environment package tests; git-history hygiene scan) and `release.yml` (manual only; creates a **draft** pre-release). Actions are pinned by commit SHA (checkout v7.0.1, setup-python v7.1.0, upload-artifact v7.0.2 — resolved from GitHub's API on 2026-12-24); Dependabot keeps them current. The workflows have since run on GitHub: CI run #1 failed only because four macOS jobs queued for 15 minutes and were cancelled (all Linux/Windows jobs passed); after limiting macOS to Python 3.10/3.14, **CI run #2 passed completely** (12 test jobs, packages, checksums, reproducibility, history scan). macOS was then split into a separate best-effort job that does not gate packaging. `contents: write` for the release job is standard but was not confirmed in the GitHub documentation pages fetched; the job creates drafts only.
+- **GitHub Actions** (`.github/workflows/`): `ci.yml` (Linux/Windows/macOS × Python 3.10–3.14: offline selftest, unit tests; differential validator test on one job; release packages built, `sha256sum -c`, **reproducibility check** (second build must have identical checksums), clean-environment package tests; git-history hygiene scan) and `release.yml` (manual only; creates a **draft** pre-release). Actions are pinned by commit SHA (checkout v7.0.1, setup-python v7.1.0, upload-artifact v7.0.2, resolved from GitHub's API on 2026-12-24); Dependabot keeps them current. The workflows have since run on GitHub: CI run #1 failed only because four macOS jobs queued for 15 minutes and were cancelled (all Linux/Windows jobs passed); after limiting macOS to Python 3.10/3.14, **CI run #2 passed completely** (12 test jobs, packages, checksums, reproducibility, history scan). macOS was then split into a separate best-effort job that does not gate packaging. `contents: write` for the release job is standard but was not confirmed in the GitHub documentation pages fetched; the job creates drafts only.
 - **Clean history:** the publishable repository is a fresh export (no `private/`, no `dist/`) with a single initial commit authored with a GitHub `noreply` identity; `tools/scan_git_history.py` scans every commit, file version, author/committer and message (0 problems, also with the private hashed denylist). The working project folder, which holds private material, is never pushed.
 - **Cross-platform fix found while preparing CI:** child-process output encoding differed between locales (a test failed under `PYTHONUTF8=1` on Windows). The tools now emit UTF-8 when output is piped (terminals keep their encoding and never crash on an unencodable character) and the tests decode UTF-8 explicitly.
 - **Not done on purpose:** nothing was pushed; no repository was created; no release was published.
 
-## Appendix — beta prompts (verbatim)
+## Appendix: beta prompts (verbatim)
 **T1**
 ```
 /oic-architecture-designer Our procurement team receives a daily CSV of approved purchase requisitions (about 3,000 rows, roughly 2 MB) on a supplier-managed SFTP server (SSH key authentication, reachable from the internet). Create each requisition in Oracle Fusion Procurement through its REST API (OAuth client credentials, reachable from the internet). A row that fails must be skipped and the buyer team emailed. Every requisition has a unique number, so we must not create duplicates. Run at 03:00 UTC. We are on Oracle Integration 26.01. No schema files are available yet. Do not ask me questions: record your assumptions and produce the complete result package in ./oic-out.

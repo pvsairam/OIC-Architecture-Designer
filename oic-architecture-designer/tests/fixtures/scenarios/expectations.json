@@ -83,7 +83,7 @@
     "kinds": [
       "scheduleTrigger",
       "invoke",
-      "scope"
+      "forEach"
     ]
   },
   "erp-10-sync-long": {
@@ -99,7 +99,7 @@
       "scheduleTrigger",
       "invoke",
       "stageFile",
-      "scope"
+      "forEach"
     ]
   },
   "erp-13-ess-rest-async": {
@@ -149,7 +149,7 @@
     "kinds": [
       "scheduleTrigger",
       "invoke",
-      "scope"
+      "forEach"
     ]
   },
   "hcm-04-extract-sftp": {
@@ -227,7 +227,7 @@
       "scheduleTrigger",
       "invoke",
       "stageFile",
-      "scope"
+      "forEach"
     ]
   },
   "scm-06-resilient-intake": {

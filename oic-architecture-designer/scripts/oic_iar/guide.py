@@ -52,12 +52,12 @@ def generate(model: dict, req: dict | None = None, mapping_spec: dict | None = N
     L: list[str] = []
     w = L.append
     src = model["source"]["type"]
-    w("# %s — implementation guide" % integ["name"])
+    w("# %s: implementation guide" % integ["name"])
     w("")
     w("> **DRAFT, generated %s from %s.** This guide has not been validated in an Oracle Integration instance. Items marked **TBD**, **UNVERIFIED** or *to confirm* must be resolved before relying on them. Statements marked `[kb-id]` are paraphrases of Oracle documentation listed in section 10; everything else is derived from the model or is a design judgement and says so." %
       (_dt.date.today().isoformat(), "an extracted integration archive" if src == "iar" else "requirements"))
     w("")
-    w("**Review status:** `%s` — %d finding(s), %d recommendation(s). See section 8." % (review["status"], len(review["findings"]), len(recs)))
+    w("**Review status:** `%s`, %d finding(s), %d recommendation(s). See section 8." % (review["status"], len(review["findings"]), len(recs)))
     w("")
     w("## 1. Summary")
     if integ.get("description"): w("- **Purpose:** %s" % integ["description"])
@@ -67,7 +67,7 @@ def generate(model: dict, req: dict | None = None, mapping_spec: dict | None = N
     w("- **Target Oracle Integration version:** %s" % (model["source"].get("oicVersion") or "TBD (not stated)"))
     if diagram: w("- **Diagram:** `%s` (HTML with embedded SVG; export SVG/PNG from its toolbar)" % diagram)
     if pattern:
-        w("- **Design pattern:** `%s` — %s (authority: **%s**; see section 6 for constraints)" % (pattern["id"], pattern["name"], {"kb": "documented sequence", "design-heuristic": "design heuristic built from documented blocks", "official-sample": "modelled on an Oracle sample"}.get(pattern["authority"], pattern["authority"])))
+        w("- **Design pattern:** `%s`: %s (authority: **%s**; see section 6 for constraints)" % (pattern["id"], pattern["name"], {"kb": "documented sequence", "design-heuristic": "design heuristic built from documented blocks", "official-sample": "modelled on an Oracle sample"}.get(pattern["authority"], pattern["authority"])))
     w("")
     w("## 2. Flow at a glance")
     w("")
@@ -128,7 +128,7 @@ def generate(model: dict, req: dict | None = None, mapping_spec: dict | None = N
             w("%s  - **TBD:** %s" % ("  " * d, need))
     w("")
     if gfh:
-        w("- **Global fault handler** — open it with the 'View Global Fault Handler' icon on the canvas %s. It starts with a Re-throw Fault action that does not answer the trigger; add the actions below before it. The integration needs at least one invoke connection for a global fault handler to be available." % cite(["actions.global-fault-handler", "fault.global.content"]))
+        w("- **Global fault handler**: open it with the 'View Global Fault Handler' icon on the canvas %s. It starts with a Re-throw Fault action that does not answer the trigger; add the actions below before it. The integration needs at least one invoke connection for a global fault handler to be available." % cite(["actions.global-fault-handler", "fault.global.content"]))
         for n, d in _flat(gfh["nodes"], 1):
             if "_handler" in n: continue
             step += 1
@@ -175,16 +175,16 @@ def generate(model: dict, req: dict | None = None, mapping_spec: dict | None = N
     w("'Basis' says where each expected result comes from: *documented* (Oracle documentation, cited), *model-derived*, *inferred-from-documentation*, or *to-confirm-at-runtime* (nothing in the sources states it; record the observed result).")
     w("")
     for s in scen:
-        w("### %s — %s (%s priority)" % (s["id"], s["title"], s["priority"]))
+        w("### %s: %s (%s priority)" % (s["id"], s["title"], s["priority"]))
         w("*Objective:* %s" % s["objective"]); w("")
         w("*Preconditions:*"); [w("- %s" % p) for p in s["preconditions"]]; w("")
         w("*Steps:*"); [w("%d. %s" % (k + 1, t)) for k, t in enumerate(s["steps"])]; w("")
-        w("*Expected result:*"); [w("- %s — *%s* %s" % (e["text"], e["basis"], cite(e["kbRefs"]))) for e in s["expected"]]; w("")
+        w("*Expected result:*"); [w("- %s (*%s*) %s" % (e["text"], e["basis"], cite(e["kbRefs"]))) for e in s["expected"]]; w("")
     w("## 8. Architecture review")
     w("")
     w("Status: **%s**." % review["status"]); w("")
     for f in review["findings"]:
-        w("- **%s** `%s` — %s%s" % (f["severity"], f["id"], f["text"], (" (nodes: %s)" % ", ".join(f["nodes"])) if f.get("nodes") else ""))
+        w("- **%s** `%s`: %s%s" % (f["severity"], f["id"], f["text"], (" (nodes: %s)" % ", ".join(f["nodes"])) if f.get("nodes") else ""))
     w(""); w("Checks performed: " + "; ".join(review["checksPerformed"]) + "."); w("")
     w("**Not checked:** " + "; ".join(review["checksNotPerformed"]) + "."); w("")
     w("> " + review["disclaimer"]); w("")
@@ -194,9 +194,12 @@ def generate(model: dict, req: dict | None = None, mapping_spec: dict | None = N
     for lab, x in open_items: w("- %s: %s" % (lab, x))
     for d in model.get("diagnostics", []):
         if d["message"].startswith("open item for pattern"): w("- %s" % d["message"][0].upper() + d["message"][1:])
+    from .design import INCOMPLETE, incomplete_items
+    gaps = incomplete_items(req, model) if req else []
+    for g in gaps: w("- %s" % g)
     for q in req.get("openQuestions", []): w("- Open question: %s" % q)
     for a in req.get("assumptions", []): w("- Assumption: %s" % a)
-    if not open_items and not req.get("openQuestions") and not req.get("assumptions"): w("- none recorded")
+    if not open_items and not gaps and not req.get("openQuestions") and not req.get("assumptions"): w("- none recorded")
     w("")
     w("Knowledge-base gaps (researched but not found; do not fill from memory):")
     for g in review["knowledgeBaseGaps"]: w("- %s" % g)
@@ -207,6 +210,6 @@ def generate(model: dict, req: dict | None = None, mapping_spec: dict | None = N
     w("")
     for r in used:
         e = kb.get(r)
-        w("- `[%s]` %s — [%s](%s), retrieved %s, *%s*%s%s" % (r, e["statement"], e["source"]["title"], e["source"]["url"], e["source"]["retrieved"], e["verification"],
-                                                              ", from OIC %s" % e["appliesFrom"] if e.get("appliesFrom") else "", " — caveat: " + " ".join(e["caveats"]) if e.get("caveats") else ""))
+        w("- `[%s]` %s Source: [%s](%s), retrieved %s, *%s*%s%s" % (r, e["statement"], e["source"]["title"], e["source"]["url"], e["source"]["retrieved"], e["verification"],
+                                                              ", from OIC %s" % e["appliesFrom"] if e.get("appliesFrom") else "", " Caveat: " + " ".join(e["caveats"]) if e.get("caveats") else ""))
     return "\n".join(L) + "\n", {"review": review, "recommendations": recs, "scenarios": scen}

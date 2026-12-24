@@ -61,7 +61,7 @@ def recommend(model: dict, req: dict | None = None, kb: KnowledgeBase | None = N
     if "forEach" in kinds and scheduled:
         out.append(_item("rec.fault.aggregation", "fault-handling", "For loops in scheduled integrations: a predefined fault object can aggregate per-record faults (append inside the loop) and send them on after the loop; it is not available in non-scheduled integrations and 'clear' is not allowed inside a parallel loop.", "oracle-documented", ["fault.aggregation", "actions.foreach.parallel"]))
     if "forEach" in kinds:
-        out.append(_item("rec.fault.loop-policy", "fault-handling", "Define the per-record failure policy (skip and continue / abort / retry) explicitly and test it; the knowledge base does not document what happens to the loop after a scope fault handler completes.", "design-heuristic", ["actions.scope"]))
+        out.append(_item("rec.fault.loop-policy", "fault-handling", "Define the per-record failure policy (skip and continue / abort / retry) explicitly and test it. Oracle documents that when a scope fails and its fault handler succeeds, processing continues after the scope. A scope that surrounds a loop therefore ends the loop at the first failed record; to skip a failed record and continue, put the scope inside the loop body.", "design-heuristic", ["actions.scope", "fault.scope.outcome"]))
     if mep == "sync":
         out.append(_item("rec.recovery.sync", "recovery", "Synchronous flows cannot be resubmitted from the Errors page; the caller must be told to retry, and the target operation should tolerate repeats.", "oracle-documented", ["errors.resubmit"]))
     if mep in ("async", "fireAndForget", "unknown") and not scheduled:
@@ -72,8 +72,11 @@ def recommend(model: dict, req: dict | None = None, kb: KnowledgeBase | None = N
     out.append(_item("rec.security.tracing", "security", "Keep the tracing level at Production for normal operation: Audit and Debug record payloads and can expose sensitive data" + ("" if cls in ("confidential", "restricted") else " (classify the data to decide)") + "; Debug is marked not recommended and resets after 24 hours.", "oracle-documented", ["tracing.levels"], severity="warning" if cls in ("confidential", "restricted", "unknown") else "info"))
     for c in model.get("connections", []):
         t = c["adapter"].get("type", "")
-        refs = {"rest": ["adapter.rest.trigger-security"] if c["usage"] == "trigger" else ["adapter.rest.invoke-security"], "ftp": ["adapter.ftp.protocols"], "oracle-erp-cloud": ["adapter.erp.security"]}.get(t, [])
-        refs = [r for r in refs if kb.get(r)]
+        # Take the security entries from the same KB references the connection table in the guide uses, so the two cannot disagree
+        # (v0.1.0-beta hard-coded three adapters, so HCM and SOAP connections were wrongly reported as "not covered").
+        refs = [r for r in c.get("kbRefs", []) if r.startswith("adapter.") and r.rsplit(".", 1)[-1] in ("security", "trigger-security", "invoke-security", "protocols") and kb.get(r)]
+        if c["usage"] == "trigger": refs = [r for r in refs if r != "adapter.rest.invoke-security"]
+        elif c["usage"] == "invoke": refs = [r for r in refs if r != "adapter.rest.trigger-security"]
         if refs:
             out.append(_item("rec.security.policy.%s" % c["id"], "security", "Connection '%s' (%s): choose the security policy from the documented list for this adapter; store credentials only in the Oracle Integration connection, never in mappings, lookups or logs." % (c.get("displayName", c["id"]), t), "oracle-documented", refs))
         else:
@@ -146,8 +149,11 @@ def check(model: dict, req: dict | None = None, kb: KnowledgeBase | None = None)
     unguarded = [n["id"] for n, c in items if n["kind"] == "invoke" and not _scope_with_handler(c) and not any(x.get("kind") == "faultHandler" for x in c)]
     if unguarded:
         findings.append(_item("chk.unguarded", "fault-handling", "Invoke(s) not covered by a scope fault handler.", "design-heuristic", ["actions.scope"], where=unguarded))
-    if any(n["kind"] == "forEach" for n in nodes) and not any(c.get("kind") == "scope" for n, cs in items if n["kind"] == "forEach" for c in cs):
-        pass  # for-each outside any scope is reported through chk.unguarded when it contains invokes
+    for n, cs in items:                                # a scope around a loop ends the loop at the first failed record
+        if n["kind"] == "forEach" and any(c.get("kind") == "invoke" for x, _ in walk(n.get("nodes", [])) for c in [x]) \
+                and not any(c.get("kind") == "scope" for x, _ in walk(n.get("nodes", [])) for c in [x]) \
+                and any(c.get("kind") == "scope" and c.get("faultHandlers") for c in cs):
+            findings.append(_item("chk.scope-outside-loop", "fault-handling", "The fault-handling scope surrounds the For each loop '%s' instead of sitting inside it. A failed record is handled, but the loop ends and processing continues after the scope. This is correct only for an 'abort the run' policy; for skip-and-continue move the scope into the loop body." % n["label"]["text"], "design-heuristic", ["actions.scope", "fault.scope.outcome"], severity="warning", where=[n["id"]]))
     if req.get("errorHandling", {}).get("recovery") == "resubmitFailedInstances" and (mep == "sync" or model["integration"].get("style") == "scheduledOrchestration"):
         findings.append(_item("chk.recovery-conflict", "recovery", "Requirement asks for resubmission, which is not possible for synchronous flows or scheduled flows with parameters.", "oracle-documented", ["errors.resubmit"], severity="error"))
     # --- documented structural rules (Phase 5)

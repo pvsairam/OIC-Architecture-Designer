@@ -1,0 +1,38 @@
+{
+  "status": "needs-clarification",
+  "counts": {
+    "blocking": 1,
+    "important": 2,
+    "advisory": 0
+  },
+  "questions": [
+    {
+      "id": "volume.file.too-large",
+      "priority": "blocking",
+      "question": "The largest file (3072 MB) exceeds the documented 1 GB FTP read limit. How can it be split or transferred differently?",
+      "why": "FTP adapter: schema-less reads up to 1 GB.",
+      "kbRefs": [
+        "adapter.ftp.size",
+        "limits.adapters.ftp"
+      ],
+      "field": "volume.maxFileSizeMB"
+    },
+    {
+      "id": "source.0.metadata",
+      "priority": "important",
+      "question": "Can you provide the schema or a sample for the source 'Partner SFTP' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+      "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+      "kbRefs": [],
+      "field": "sources[0].metadata"
+    },
+    {
+      "id": "target.0.metadata",
+      "priority": "important",
+      "question": "Can you provide the schema or a sample for the target 'Partner API' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+      "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+      "kbRefs": [],
+      "field": "targets[0].metadata"
+    }
+  ],
+  "note": "'ready' means no known gaps in the checks above, not that the requirements are correct or complete in every respect."
+}

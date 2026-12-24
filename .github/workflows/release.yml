@@ -1,33 +1,48 @@
 name: Release (manual, creates a DRAFT pre-release)
 
-# Nothing is published automatically: this workflow builds and verifies the packages and creates a *draft*
-# pre-release that a maintainer must review and publish by hand.
+# Nothing is published automatically. The build job has read-only access and runs the tests and builds the packages.
+# A second job, the only one with write access, creates a DRAFT pre-release from those files; a maintainer reviews
+# and publishes it by hand.
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag"
+        description: "Release tag (must equal v plus the contents of VERSION)"
         required: true
-        default: "v0.1.0-beta"
+        default: "v0.1.1-beta"
 
 permissions:
-  contents: write            # needed to create a release (not verified against GitHub's docs by this project; GitHub rejects the call if insufficient)
+  contents: read
 
 env:
   PYTHONUTF8: "1"
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ inputs.tag }}          # workflow inputs reach the shell only through an environment variable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
           python-version: "3.13"
-      - name: Tag must match VERSION
-        run: test "${{ inputs.tag }}" = "v$(cat VERSION)"
+      - name: Validate the tag
+        run: |
+          case "$TAG" in
+            v[0-9]*.[0-9]*.[0-9]*) ;;
+            *) echo "Tag must look like v1.2.3 or v1.2.3-beta" >&2; exit 1 ;;
+          esac
+          if printf '%s' "$TAG" | grep -Eqv '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+            echo "Tag contains characters that are not allowed" >&2; exit 1
+          fi
+          test "$TAG" = "v$(cat VERSION)" || { echo "Tag $TAG does not match VERSION $(cat VERSION)" >&2; exit 1; }
+          test -f "docs/release/RELEASE_NOTES_${TAG}.md" || { echo "Missing docs/release/RELEASE_NOTES_${TAG}.md" >&2; exit 1; }
       - name: Tests
         run: |
           python oic-architecture-designer/scripts/selftest.py --no-network
@@ -37,13 +52,35 @@ jobs:
       - name: Build, verify and test packages
         run: |
           python tools/build_release.py --out dist
-          (cd dist/v$(cat VERSION) && sha256sum -c SHA256SUMS)
+          (cd "dist/${TAG}" && sha256sum -c SHA256SUMS)
           python tools/test_release.py
-      - name: Create draft pre-release
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Collect release files
         run: |
-          gh release create "${{ inputs.tag }}" dist/v$(cat VERSION)/* \
-            --title "${{ inputs.tag }}" \
-            --notes "$(cat docs/release/RELEASE_NOTES_v0.1.0-beta.md)" \
-            --prerelease --draft --target "${{ github.sha }}"
+          mkdir -p upload
+          cp "dist/${TAG}"/* upload/
+          cp "docs/release/RELEASE_NOTES_${TAG}.md" upload/NOTES.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-files
+          path: upload/
+          if-no-files-found: error
+
+  draft:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write                  # GitHub documents that contents: write allows creating a release
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TARGET_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-files
+          path: upload
+      - name: Create the draft pre-release
+        run: |
+          mv upload/NOTES.md notes.md
+          gh release create "$TAG" upload/* --title "OIC Architecture Designer $TAG (pre-release)" --notes-file notes.md --prerelease --draft --target "$TARGET_SHA"

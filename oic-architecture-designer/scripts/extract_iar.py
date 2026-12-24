@@ -39,14 +39,14 @@ def main() -> int:
         return 2
     text = json.dumps(model, ensure_ascii=False, indent=2) + "\n"
     if a.output:
-        pathlib.Path(a.output).write_text(text, encoding="utf8")
+        pathlib.Path(a.output).write_text(text, encoding="utf8", newline="\n")
         print("wrote", a.output, file=sys.stderr)
     else:
         sys.stdout.write(text)
     if a.html:
         tmp = a.output or (a.html + ".json")
         if not a.output:
-            pathlib.Path(tmp).write_text(text, encoding="utf8")
+            pathlib.Path(tmp).write_text(text, encoding="utf8", newline="\n")
         subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("build_html.py")), tmp, a.html], check=True)
         if not a.output:
             pathlib.Path(tmp).unlink()

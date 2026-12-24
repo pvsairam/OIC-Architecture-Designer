@@ -23,17 +23,17 @@ from build_html import render_html  # noqa: E402
 
 
 def J(p): return json.loads(pathlib.Path(p).read_text(encoding="utf8"))
-def W(p, o): pathlib.Path(p).write_text(json.dumps(o, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+def W(p, o): pathlib.Path(p).write_text(json.dumps(o, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
 
 
 def produce(model, out, req=None, spec=None, pattern=None):
     require_valid(model, "workflow.schema.json", "workflow model")
     W(out / "workflow.json", model)
-    (out / "diagram.html").write_text(render_html(model), encoding="utf8")
+    (out / "diagram.html").write_text(render_html(model), encoding="utf8", newline="\n")
     rep = verify(spec) if spec else None
     if rep: W(out / "mapping-report.json", rep)
     md, bundle = generate(model, req, spec, rep, diagram="diagram.html", pattern=pattern)
-    (out / "guide.md").write_text(md, encoding="utf8")
+    (out / "guide.md").write_text(md, encoding="utf8", newline="\n")
     if req is not None:
         bundle["consistency"] = check_bundle(req, model, md, bundle, spec, pattern=pattern)
         W(out / "consistency.json", {"problems": bundle["consistency"], "note": "Contradictions between requirements, model, guide, scenarios and review. Empty means none were found by these checks, not that the design is right."})

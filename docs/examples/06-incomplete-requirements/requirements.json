@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Incomplete request",
+  "goal": "Connect Fusion to another system.",
+  "sources": [
+    {
+      "system": "Fusion",
+      "kind": "erpCloud"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Other"
+    }
+  ]
+}

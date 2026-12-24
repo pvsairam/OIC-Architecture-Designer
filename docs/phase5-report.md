@@ -1,4 +1,4 @@
-# Phase 5 report — knowledge expansion and architecture validation
+# Phase 5 report: knowledge expansion and architecture validation
 
 ## 1. Evidence rules applied
 - Only pages actually fetched from docs.oracle.com (and, for FSCR and the sample repository, Oracle's GitHub organisation) are evidence. Search-engine summaries were **not** accepted: the two earlier knowledge-base entries that rested on them were removed, and the schema no longer allows that verification level.
@@ -18,13 +18,13 @@
 | 8 | Switch, While, Parallel, Assign, Stage File | Stage File and Parallel read in detail; Wait and Notification read; Switch, While, Assign, Logger, Data Stitch have **no dedicated page reached** (palette entry only) |
 | 9 | Pagination, batching, retry, duplicates | Fusion REST pagination, schedule parameters, stage-file segments, REST 504 retry, invoke retry logic, fan-out guidance. **Not found:** built-in duplicate prevention, adapter-level pagination, connection-level retry |
 | 10 | XSLT, XPath, lookups | Lookups and XSLT editing read; mapper function reference and XPath/XSLT version **not read** |
-| 11 | Fusion 26D / 27A | 26D landing and REST pages read; **27A URLs serve 26D content** — no 27A documentation exists at the time of reading |
+| 11 | Fusion 26D / 27A | 26D landing and REST pages read; **27A URLs serve 26D content**, no 27A documentation exists at the time of reading |
 | 12 | FSCR and Oracle GitHub | FSCR = *Oracle Fusion Setup and Configuration Registry* (github.com/oracle, UPL-1.0): sample/reference material, 26D+, not a product feature, no Oracle Integration content; the announcing blog returned HTTP 403. Only official OIC sample found: the archived "parking lot" repository (UPL-1.0) |
 
 Conflicts between Oracle pages are kept as caveats, not resolved: Stage File *Read Entire File* is recommended under 10 MB on the action page but limited to 100 MB on the limits page; Notification size is 1 MB on the action page but 500 KB body / 2 MB total on the limits page; the catch-all is described through "raise error" on the Scope page and "re-throw fault" on its own page. The design checks use the stricter figure.
 
 ## 3. Documentation-verified vs archive-verified
-See [capability-matrix.md](../oic-architecture-designer/references/capability-matrix.md). In short: only receive/reply/invoke/map/stage file/for/try-catch/logger are **archive-verified**; switch, while, parallel, assign, wait, notification, throw/re-throw, stop, callback, child-integration, data stitch and the global fault handler are **documentation-verified only** — the designer and renderer support them, but the extractor reports them as `unknown` until an archive shows their XML.
+See [capability-matrix.md](../oic-architecture-designer/references/capability-matrix.md). In short: only receive/reply/invoke/map/stage file/for/try-catch/logger are **archive-verified**; switch, while, parallel, assign, wait, notification, throw/re-throw, stop, callback, child-integration, data stitch and the global fault handler are **documentation-verified only**, the designer and renderer support them, but the extractor reports them as `unknown` until an archive shows their XML.
 
 ## 4. Pattern library (18 patterns)
 Authority is stated per pattern: **kb** (sequence described in primary documentation: ESS chain, export submit), **design-heuristic** (documented blocks, judgement composition), **official-sample** (parking-lot). Predicates now include mechanism (FBDI/HDL/ESS/BIP/REST/event/Atom/extract), file size, pagination, routing, fan-out, run time and duplicate prevention. Every pattern is exercised by an end-to-end scenario.

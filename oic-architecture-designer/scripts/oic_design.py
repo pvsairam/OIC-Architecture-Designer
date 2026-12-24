@@ -30,11 +30,11 @@ def main():
     except ValidationFailed as e:
         print("error:", e, file=sys.stderr); [print("  ", m, file=sys.stderr) for m in e.errors[:15]]; return 2
     if a.report:
-        pathlib.Path(a.report).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+        pathlib.Path(a.report).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
     print("status:", report["status"], file=sys.stderr)
     if model is None:
         print(report["message"], file=sys.stderr); return 3
-    pathlib.Path(a.output).write_text(json.dumps(model, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+    pathlib.Path(a.output).write_text(json.dumps(model, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
     if a.html:
         subprocess.run([sys.executable, str(pathlib.Path(__file__).with_name("build_html.py")), a.output, a.html], check=True)
     return 0

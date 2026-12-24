@@ -1,0 +1,7 @@
+{
+  "name": "Example Supplier",
+  "taxId": "123",
+  "contact": {
+    "email": "contact-address-placeholder"
+  }
+}

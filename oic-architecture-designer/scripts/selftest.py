@@ -83,7 +83,7 @@ def main():
         check("hostile archive (path traversal) rejected", rejected)
         out = pathlib.Path(a.keep) if a.keep else d / "out"
         out.mkdir(parents=True, exist_ok=True)
-        (out / "workflow.json").write_text(json.dumps(model, indent=2), encoding="utf8"); (out / "guide.md").write_text(md, encoding="utf8"); (out / "diagram.html").write_text(html, encoding="utf8")
+        (out / "workflow.json").write_text(json.dumps(model, indent=2), encoding="utf8", newline="\n"); (out / "guide.md").write_text(md, encoding="utf8", newline="\n"); (out / "diagram.html").write_text(html, encoding="utf8", newline="\n")
         check("outputs written", all((out / f).stat().st_size > 1000 for f in ("workflow.json", "guide.md", "diagram.html")))
     print("\nselftest: %s" % ("ALL PASSED" if ok else "FAILED"))
     return 0 if ok else 1

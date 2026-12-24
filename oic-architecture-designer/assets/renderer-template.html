@@ -221,8 +221,16 @@ function place(box,x,y,S,depth){
       S.back.push({k:'lane',x:lx,y:ly,w:lw,h:l.h,style:l.style,title:l.title,sub:l.sub});
       S.labels.push({text:l.title,x:lx+T.cPad-2,y:ly+36,w:tw(l.title,21),h:26,title:true,id:box.n.id+':'+l.title});
     }
-    var rx=lx+(lw-l.row.w)/2;
-    placeRow(l.row,rx,ly+(l.style==='plain'?0:l.titleH+T.cPad*.0)+(l.style==='plain'?0:0),S,depth+1,l.style==='plain'?0:0);
+    var rx=lx+(lw-l.row.w)/2,ry=ly+(l.style==='plain'?0:l.titleH+T.cPad*.0)+(l.style==='plain'?0:0);
+    placeRow(l.row,rx,ry,S,depth+1,l.style==='plain'?0:0);
+    /* Switch / Parallel: remember where each branch starts and ends so the flow can fan out to every branch */
+    if(l.style==='branch'&&l.row.cells.length){
+      var f=l.row.cells[0],e=l.row.cells[l.row.cells.length-1];
+      (box.anchors=box.anchors||[]).push({
+        inX:f.t==='node'?rx+f.x+f.w/2-T.tile/2:rx+f.x,
+        outX:e.t==='node'?rx+e.x+e.w/2+T.tile/2:rx+e.x+e.w,
+        y:ry+l.row.cy});
+    }
   });
 }
 function placeRow(row,x,y,S,depth){
@@ -230,10 +238,18 @@ function placeRow(row,x,y,S,depth){
   for(i=0;i<row.cells.length;i++){
     c=row.cells[i];place(c,x+c.x,cyAbs-c.cy,S,depth);
     var inX=c.t==='node'?x+c.x+c.w/2-T.tile/2:x+c.x, outX=c.t==='node'?x+c.x+c.w/2+T.tile/2:x+c.x+c.w;
-    var inY=cyAbs,outY=cyAbs;
-    if(c.t==='box'){inY=outY=cyAbs;}
-    if(prev)S.conns.push({x1:prev.outX,y1:prev.outY,x2:inX,y2:inY,i:S.conns.length});
-    prev={outX:outX,outY:outY};
+    var ins=[{x:inX,y:cyAbs}],outs=[{x:outX,y:cyAbs}];
+    /* a Switch or Parallel container fans the flow out to every branch and back in again, so each branch is visibly connected */
+    if(c.t==='box'&&c.anchors&&c.anchors.length>1){
+      if(!prev||prev.outs.length===1)ins=c.anchors.map(function(a){return {x:a.inX,y:a.y}});
+      outs=c.anchors.map(function(a){return {x:a.outX,y:a.y}});
+    }
+    if(prev)prev.outs.forEach(function(o){ins.forEach(function(t){
+      var cn={x1:o.x,y1:o.y,x2:t.x,y2:t.y,i:S.conns.length};
+      /* fan connectors turn in the open gutter next to the container, never across a lane title */
+      if(ins.length>1)cn.gx=x+c.x-34;else if(prev.outs.length>1)cn.gx=prev.right+34;
+      S.conns.push(cn)})});
+    prev={outs:outs,right:x+c.x+c.w};
   }
 }
 
@@ -304,6 +320,7 @@ function collisions(labels){
 
 /* ---------- SVG generation ---------- */
 function connPath(c){
+  if(c.gx!=null)return 'M'+num(c.x1)+' '+num(c.y1)+' C'+num(c.gx)+' '+num(c.y1)+' '+num(c.gx)+' '+num(c.y2)+' '+num(c.x2)+' '+num(c.y2);
   var d=c.x2-c.x1,k=c.i,amp=13+(k%3)*3,s=(k%2?-1:1),
       c1x=c.x1+d*.34,c1y=c.y1-s*amp*.55,c2x=c.x1+d*.68,c2y=c.y2+s*amp*1.5;
   return 'M'+num(c.x1)+' '+num(c.y1)+' C'+num(c1x)+' '+num(c1y)+' '+num(c2x)+' '+num(c2y)+' '+num(c.x2)+' '+num(c.y2);
@@ -515,8 +532,13 @@ addEventListener('drop',function(e){e.preventDefault();var f=e.dataTransfer.file
   var r=new FileReader();r.onload=function(){try{load(JSON.parse(r.result))}catch(x){showMsg('Invalid JSON',String(x.message),true)}};r.readAsText(f)});
 
 /* ---------- export ---------- */
+/* exported width: the diagram, or the header text when the diagram is narrower (v0.1.1: short flows used to clip the title) */
+function exportW(){
+  var hl=opts.headerLabel||'OIC Architecture Designer';
+  return Math.max(Math.ceil(S.W+2*T.margin),Math.ceil(100+tw(hl,28,500)+tw(titleText(model),26,300)+52));
+}
 function exportSvgText(animated){
-  var pad=T.margin,W=Math.ceil(S.W+2*pad),H=Math.ceil(S.H+2*pad+T.header);
+  var pad=T.margin,W=exportW(),H=Math.ceil(S.H+2*pad+T.header);
   var body=worldSvg(S,animated,document);
   var name=esc(titleText(model));
   var head='<rect width="'+W+'" height="'+T.header+'" fill="#FAF5EE" fill-opacity=".92"/><rect y="'+(T.header-1)+'" width="'+W+'" height="1" fill="#786950" fill-opacity=".16"/>'+
@@ -531,7 +553,7 @@ function save(name,blobOrUrl){var a=document.createElement('a');a.href=typeof bl
 function base(){return (model.integration.identifier||model.integration.name).replace(/[^\w.-]+/g,'_')}
 document.getElementById('xSvg').onclick=function(){if(S)save(base()+'.svg',new Blob([exportSvgText(true)],{type:'image/svg+xml'}))};
 function png(scale){
-  if(!S)return;var svg=exportSvgText(false),W=Math.ceil(S.W+2*T.margin),H=Math.ceil(S.H+2*T.margin+T.header),img=new Image();
+  if(!S)return;var svg=exportSvgText(false),W=exportW(),H=Math.ceil(S.H+2*T.margin+T.header),img=new Image();
   img.onload=function(){var c=document.createElement('canvas');c.width=W*scale;c.height=H*scale;var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
     c.toBlob(function(b){save(base()+'@'+scale+'x.png',b)},'image/png')};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);

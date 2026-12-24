@@ -22,13 +22,13 @@ w("|---|---|---|---|")
 rows = []
 for tag, spec in reg["elements"].items():
     if spec.get("meta"): continue
-    rows.append((spec["kind"], "see KB palette", "yes — XML `<%s>`" % tag, "yes"))
+    rows.append((spec["kind"], "see KB palette", "yes, XML `<%s>`" % tag, "yes"))
 KB_FOR = {"trigger": ["adapter.rest.roles"], "invoke": ["actions.palette"], "map": ["actions.palette"], "stageFile": ["stagefile.operations"], "logger": ["actions.logger"], "forEach": ["actions.foreach"], "scope": ["actions.scope", "fault.scope.handlers"], "return": ["actions.end-actions"]}
 out_rows = []
 for kind, _, arch, design in sorted(rows):
     out_rows.append("| %s | %s | %s | %s |" % (kind, ", ".join("`%s`" % k for k in KB_FOR.get(kind, ["actions.palette"])), arch, design))
 for tag, spec in reg["documentedOnly"].items():
-    out_rows.append("| %s | %s | **no** — XML representation not yet observed; reported as `unknown` | yes |" % (spec["kind"], ", ".join("`%s`" % k for k in spec["kbRefs"])))
+    out_rows.append("| %s | %s | **no**, XML representation not yet observed; reported as `unknown` | yes |" % (spec["kind"], ", ".join("`%s`" % k for k in spec["kbRefs"])))
 for r in out_rows: w(r)
 w("\nFault handlers: archive-verified = `try`/`catch` (the handled fault name is resolved from the catch's message context). Catch-all, multiple catches and the global fault handler are documentation-verified only.\n")
 w("## Adapters\n")
@@ -41,15 +41,15 @@ w("\n## Patterns\n")
 w("| Pattern | Authority | KB entries | Preconditions |")
 w("|---|---|---|---|")
 for p in pats:
-    w("| `%s` — %s | %s | %d | %s |" % (p["id"], p["name"], p["authority"], len(p["kbRefs"]), "; ".join("%s=%s" % (k, v) for k, v in p["when"].items())))
+    w("| `%s`: %s | %s | %d | %s |" % (p["id"], p["name"], p["authority"], len(p["kbRefs"]), "; ".join("%s=%s" % (k, v) for k, v in p["when"].items())))
 w("\n`authority`: **kb** = every block and operation name backed by primary documentation; **design-heuristic** = blocks documented, composition is judgement; **official-sample** = modelled on an Oracle sample repository.\n")
 w("## Knowledge base coverage\n")
 c = collections.Counter(e["verification"] for e in kb.entries.values())
 w("%d entries; verification: %s. Topics: %s.\n" % (len(kb.entries), ", ".join("%s=%d" % kv for kv in sorted(c.items())), ", ".join("%s=%d" % kv for kv in sorted(collections.Counter(e["topic"] for e in kb.entries.values()).items()))))
 w("Documentation read on 2026-12-24. Oracle Integration 3 guides: Using Integrations G36915-62 (Dec 2026), Provisioning and Administering G13369-88 (Dec 2026); adapter guides: ERP F45581-53, HCM F45583-22, SOAP F45611-28, Oracle AI Database F45575-19, FTP F45554-32, REST F45599-69. Fusion applications docs: release 26D (no distinct 27A content was available).\n")
-w("### Known gaps (researched, not found — never filled from memory)\n")
+w("### Known gaps (researched, not found; never filled from memory)\n")
 for g in kb.gaps: w("- %s" % g)
 txt = "\n".join(out) + "\n"
 ap = argparse.ArgumentParser(); ap.add_argument("-o", "--output")
 a = ap.parse_args()
-(pathlib.Path(a.output).write_text(txt, encoding="utf8") if a.output else sys.stdout.write(txt))
+(pathlib.Path(a.output).write_text(txt, encoding="utf8", newline="\n") if a.output else sys.stdout.write(txt))

@@ -1,4 +1,4 @@
-# Verified capabilities, limitations and unsupported patterns (v0.1.0-beta)
+# Verified capabilities, limitations and unsupported patterns (v0.1.1-beta)
 
 Read this before promising a result. Evidence levels: **documentation-verified** (read on 2026-12-24 from primary Oracle documentation; ids refer to `references/kb/`), **archive-verified** (seen in real `.iar` files), **unverified**. Nothing here was run in an Oracle Integration instance.
 
@@ -12,7 +12,7 @@ Read this before promising a result. Evidence levels: **documentation-verified**
 | Source-to-target mapping **verification** | tested | Field existence, type, cardinality against supplied XSD/sample JSON/sample XML/CSV header. It does not generate mappings or XSLT |
 | Implementation guide, test scenarios, review | tested | Every documented claim cites a knowledge-base entry; expected results are labelled documented / model-derived / inferred / to-confirm |
 | Diagram (HTML+SVG, SVG, PNG) | tested | Approved visual design; offline; Inter font bundled |
-| IAR extraction (secondary mode) | archive | receive, reply, invoke, transformer, stage file, for-each, try/catch (fault name resolved), logger. Everything else is reported as `unknown` — never guessed |
+| IAR extraction (secondary mode) | archive | receive, reply, invoke, transformer, stage file, for-each, try/catch (fault name resolved), logger. Everything else is reported as `unknown`, never guessed |
 
 ## Not supported
 - **Generating or importing integrations**: no `.iar`/`.par` is written, nothing is deployed or activated, no connection is created.

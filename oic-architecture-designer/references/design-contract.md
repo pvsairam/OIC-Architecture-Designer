@@ -1,8 +1,8 @@
-# Design Contract (Phase 2) — v1.1.0 DRAFT FOR REVIEW (renderer redesigned)
+# Design Contract v1.2.0 (approved visual design)
 
 Authoritative visual reference: `approved-design-reference.webp` (1672×941).
 Machine-readable tokens: `schemas/design-tokens.json`. Data model: `schemas/workflow.schema.json`.
-Renderer: `assets/renderer-template.html` + `scripts/build_html.py` (workflow JSON → offline HTML/SVG). Examples: `assets/examples/*.html`. Screenshots: `docs/images/` in the repository.
+Renderer: `assets/renderer-template.html` + `scripts/build_html.py` (workflow JSON → offline HTML/SVG). Examples: `assets/examples/*.html`. Example diagrams: `docs/gallery/` and `docs/examples/` in the repository.
 
 **Precedence.** (1) The IAR / requirements decide *what* is drawn: nodes, order, nesting, names. (2) The reference image decides *how* it looks. The renderer never reorders, merges, drops or re-nests anything to look better.
 
@@ -35,6 +35,7 @@ Variants: *decision* kinds (switch) add a 22 px badge top-right; *unknown* kinds
 - Into/out of a container, the connector ends/starts at the container's border at the node row's y.
 - Variants: *fault* connectors `#C9824A` (used for explicit raise-error/jump links), *async* links drawn as long-dash `6 6` with the pulse reversed for callbacks.
 - No arrowheads; direction is carried by the pulse and left→right order.
+- **Switch and Parallel fan-out (v1.2.0).** The flow fans out to the first action of every branch lane and fans back in from the last action of every lane, so each branch is visibly connected (a single line into the first lane read as "only Route 1"). Fan connectors use the same dotted style and pulse, run flat at the node row, and turn in the open gutter next to the container (34 px outside its border), never across a lane title. Nothing else about the style changed.
 
 ## 7. Containers (nested)
 | Container | Fill | Border | Radius | Pad | Title |
@@ -75,4 +76,4 @@ This list is my reading of Gen3's action palette from general knowledge; only co
 The schema has **no** field for connection properties; `source.redactionApplied` must be `true`; fixtures are scanned for secret-like keys in tests. Extractors read only identity fields (instance code, adapter type, display name). Hosts, URLs and wallet/credential data are not modelled in v1.
 
 ## 12. Items needing your approval
-Proposed (non-reference) glyphs; D1–D3 decisions; header default label; Inter as the font (reference font appears to be a geometric sans such as Google Sans — Inter is the open-licence substitute); label max 26 chars.
+Proposed (non-reference) glyphs; D1–D3 decisions; header default label; Inter as the font (reference font appears to be a geometric sans such as Google Sans: Inter is the open-licence substitute); label max 26 chars.

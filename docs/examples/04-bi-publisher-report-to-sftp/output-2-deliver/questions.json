@@ -1,0 +1,37 @@
+{
+  "status": "ready-with-assumptions",
+  "counts": {
+    "blocking": 0,
+    "important": 3,
+    "advisory": 0
+  },
+  "questions": [
+    {
+      "id": "source.0.metadata",
+      "priority": "important",
+      "question": "Can you provide the schema or a sample for the source 'Fusion ERP' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+      "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+      "kbRefs": [],
+      "field": "sources[0].metadata"
+    },
+    {
+      "id": "source.0.pagination",
+      "priority": "important",
+      "question": "Can the source 'Fusion ERP' return more records than one page (must the integration read several pages)?",
+      "why": "Fusion REST collections are paged with limit/offset and hasMore; a loop is needed when data spans pages.",
+      "kbRefs": [
+        "fusion.rest.pagination"
+      ],
+      "field": "processing.pagination"
+    },
+    {
+      "id": "target.0.metadata",
+      "priority": "important",
+      "question": "Can you provide the schema or a sample for the target 'Finance SFTP' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+      "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+      "kbRefs": [],
+      "field": "targets[0].metadata"
+    }
+  ],
+  "note": "'ready' means no known gaps in the checks above, not that the requirements are correct or complete in every respect."
+}

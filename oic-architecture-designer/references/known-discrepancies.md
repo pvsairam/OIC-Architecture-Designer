@@ -1,4 +1,4 @@
-# Known discrepancies — for future verification
+# Known discrepancies: for future verification
 
 ## Scope / For each nesting
 An original Oracle Integration designer screenshot used as the visual reference shows a **Scope inside a For each**. Both sample archives examined during development encode the opposite: the orchestration XML places the **For each inside a Scope**, with the fault handler (`catch`) as a sibling of the loop inside the same `try`. No other file in the archives (layout hints, analysis, messages) carries hierarchy information.

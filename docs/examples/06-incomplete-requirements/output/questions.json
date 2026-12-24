@@ -1,0 +1,167 @@
+{
+  "status": "needs-clarification",
+  "counts": {
+    "blocking": 3,
+    "important": 11,
+    "advisory": 2
+  },
+  "questions": [
+    {
+      "id": "source.0.mechanism",
+      "priority": "blocking",
+      "question": "How should data move out of Oracle Fusion for the source 'Fusion': REST/SOAP service call, file-based import (FBDI/HDL), ESS job, BI Publisher report, business event, HCM extract or Atom feed?",
+      "why": "Each mechanism uses a different adapter operation and has different volume, callback and recovery behaviour.",
+      "kbRefs": [
+        "adapter.erp.operations",
+        "adapter.hcm.operations",
+        "fusion.fbdi.invoke"
+      ],
+      "field": "sources[0].mechanism"
+    },
+    {
+      "id": "target.0.kind",
+      "priority": "blocking",
+      "question": "What kind of endpoint is the target 'Other' (REST API, SOAP service, SFTP/FTP server, Oracle ERP Cloud, database, ...)?",
+      "why": "The adapter cannot be selected, or its capabilities checked, without it.",
+      "kbRefs": [],
+      "field": "targets[0].kind"
+    },
+    {
+      "id": "trigger.type",
+      "priority": "blocking",
+      "question": "How is the integration started: REST call, schedule, file arrival, or a business event?",
+      "why": "The trigger decides the integration style, recovery options and adapter roles.",
+      "kbRefs": [],
+      "field": "trigger.type"
+    },
+    {
+      "id": "err.recovery",
+      "priority": "important",
+      "question": "How should failures be recovered (resubmit failed instances, reprocess the file, manual, none)?",
+      "why": "Resubmission is manual, asynchronous-only and limited to ten attempts.",
+      "kbRefs": [
+        "errors.resubmit"
+      ],
+      "field": "errorHandling.recovery"
+    },
+    {
+      "id": "sec.class",
+      "priority": "important",
+      "question": "How sensitive is the data (public, internal, confidential, restricted)?",
+      "why": "Drives tracing level and payload logging recommendations (Audit/Debug can expose payloads).",
+      "kbRefs": [
+        "tracing.levels"
+      ],
+      "field": "security.dataClassification"
+    },
+    {
+      "id": "source.0.auth",
+      "priority": "important",
+      "question": "How does the source 'Fusion' authenticate (basic, OAuth flavour, key, certificate, ...)?",
+      "why": "Each adapter offers a fixed set of security policies; the connection cannot be designed without it.",
+      "kbRefs": [
+        "adapter.rest.invoke-security",
+        "adapter.ftp.protocols",
+        "adapter.erp.security"
+      ],
+      "field": "sources[0].auth"
+    },
+    {
+      "id": "source.0.format",
+      "priority": "important",
+      "question": "What data format does the source 'Fusion' use (JSON, XML, CSV, fixed width, binary)?",
+      "why": "Determines schema handling and whether Stage File applies.",
+      "kbRefs": [],
+      "field": "sources[0].dataFormat"
+    },
+    {
+      "id": "source.0.metadata",
+      "priority": "important",
+      "question": "Can you provide the schema or a sample for the source 'Fusion' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+      "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+      "kbRefs": [],
+      "field": "sources[0].metadata"
+    },
+    {
+      "id": "source.0.pagination",
+      "priority": "important",
+      "question": "Can the source 'Fusion' return more records than one page (must the integration read several pages)?",
+      "why": "Fusion REST collections are paged with limit/offset and hasMore; a loop is needed when data spans pages.",
+      "kbRefs": [
+        "fusion.rest.pagination"
+      ],
+      "field": "processing.pagination"
+    },
+    {
+      "id": "source.0.reach",
+      "priority": "important",
+      "question": "Is the source 'Fusion' reachable from the internet, or only from a private network?",
+      "why": "Private endpoints and the connectivity agent have adapter-specific restrictions.",
+      "kbRefs": [
+        "adapter.rest.private",
+        "adapter.ftp.access",
+        "adapter.erp.private"
+      ],
+      "field": "sources[0].reachable"
+    },
+    {
+      "id": "target.0.auth",
+      "priority": "important",
+      "question": "How does the target 'Other' authenticate (basic, OAuth flavour, key, certificate, ...)?",
+      "why": "Each adapter offers a fixed set of security policies; the connection cannot be designed without it.",
+      "kbRefs": [
+        "adapter.rest.invoke-security",
+        "adapter.ftp.protocols",
+        "adapter.erp.security"
+      ],
+      "field": "targets[0].auth"
+    },
+    {
+      "id": "target.0.format",
+      "priority": "important",
+      "question": "What data format does the target 'Other' use (JSON, XML, CSV, fixed width, binary)?",
+      "why": "Determines schema handling and whether Stage File applies.",
+      "kbRefs": [],
+      "field": "targets[0].dataFormat"
+    },
+    {
+      "id": "target.0.metadata",
+      "priority": "important",
+      "question": "Can you provide the schema or a sample for the target 'Other' (XSD/WSDL/OpenAPI, or a sample JSON/XML/CSV header)?",
+      "why": "Source-to-target mappings can only be verified against real field metadata; without it they stay unverified.",
+      "kbRefs": [],
+      "field": "targets[0].metadata"
+    },
+    {
+      "id": "target.0.reach",
+      "priority": "important",
+      "question": "Is the target 'Other' reachable from the internet, or only from a private network?",
+      "why": "Private endpoints and the connectivity agent have adapter-specific restrictions.",
+      "kbRefs": [
+        "adapter.rest.private",
+        "adapter.ftp.access",
+        "adapter.erp.private"
+      ],
+      "field": "targets[0].reachable"
+    },
+    {
+      "id": "err.notify",
+      "priority": "advisory",
+      "question": "Who should be notified when a run fails?",
+      "why": "Needed to decide on a Notification action.",
+      "kbRefs": [
+        "actions.notification"
+      ],
+      "field": "errorHandling.notify"
+    },
+    {
+      "id": "oicVersion",
+      "priority": "advisory",
+      "question": "Which Oracle Integration version/release is the target instance?",
+      "why": "Some documented behaviour is version-specific.",
+      "kbRefs": [],
+      "field": "oicVersion"
+    }
+  ],
+  "note": "'ready' means no known gaps in the checks above, not that the requirements are correct or complete in every respect."
+}

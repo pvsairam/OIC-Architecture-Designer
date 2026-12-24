@@ -15,6 +15,6 @@ try:
 except ValidationFailed as e:
     print("error:", e, file=sys.stderr); [print("  ", m, file=sys.stderr) for m in e.errors[:15]]; sys.exit(2)
 txt = json.dumps(rep, indent=2, ensure_ascii=False) + "\n"
-(pathlib.Path(a.output).write_text(txt, encoding="utf8") if a.output else sys.stdout.write(txt))
+(pathlib.Path(a.output).write_text(txt, encoding="utf8", newline="\n") if a.output else sys.stdout.write(txt))
 sev = {f["severity"] for f in rep["findings"]}
 sys.exit(1 if (a.fail_on == "error" and "error" in sev) or (a.fail_on == "warning" and sev & {"error", "warning"}) else 0)

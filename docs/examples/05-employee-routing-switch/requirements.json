@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Employee change routing",
+  "goal": "Receive employee changes from the portal and route them by country: US to Oracle HCM, UK to the UK payroll API, others to a review queue API.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion HCM",
+      "kind": "hcmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "restApi"
+    },
+    {
+      "system": "UK Payroll API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "Review Queue API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    }
+  ],
+  "processing": {
+    "iteration": "none",
+    "routing": [
+      {
+        "when": "country = US",
+        "targetSystem": "Fusion HCM"
+      },
+      {
+        "when": "country = UK",
+        "targetSystem": "UK Payroll API"
+      }
+    ]
+  },
+  "volume": {
+    "expectedRunMinutes": 0.1
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "restricted"
+  },
+  "responseMode": "synchronous"
+}

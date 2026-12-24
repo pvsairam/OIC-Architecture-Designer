@@ -8,4 +8,4 @@ ap = argparse.ArgumentParser(description=__doc__); ap.add_argument("model"); ap.
 a = ap.parse_args()
 m, _ = anonymize(json.loads(pathlib.Path(a.model).read_text(encoding="utf8")), a.alias)
 require_valid(m, "workflow.schema.json", "anonymised model")
-pathlib.Path(a.output).write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+pathlib.Path(a.output).write_text(json.dumps(m, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")

@@ -151,12 +151,12 @@ class ReviewRules(unittest.TestCase):
 class CapabilityMatrix(unittest.TestCase):
     def test_matrix_separates_documentation_from_archive_evidence(self):
         out = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "capability_matrix.py")], capture_output=True, text=True, encoding="utf-8", errors="replace").stdout
-        self.assertIn("**no** — XML representation not yet observed", out)
+        self.assertIn("**no**, XML representation not yet observed", out)
         self.assertIn("| erpCloud | oracle-erp-cloud | verified | no |", out)
         self.assertIn("| restApi | rest | verified | yes (`rest`) |", out)
         reg = J(ROOT / "references" / "element-registry.json")
         for spec in reg["elements"].values():
-            if not spec.get("meta"): self.assertIn("yes — XML", out)
+            if not spec.get("meta"): self.assertIn("yes, XML", out)
         for tag, spec in reg["documentedOnly"].items():
             kb = KnowledgeBase()
             self.assertTrue(all(kb.get(k) for k in spec["kbRefs"]), tag)
@@ -194,7 +194,7 @@ class BetaRegressions(unittest.TestCase):
 
     def test_export_delivery_does_not_download_through_the_erp_adapter(self):
         req, m, md, b = bundle("erp-05-bip-deliver")
-        dl = next(n for n in m["flow"]["nodes"] if n.get("label", {}).get("text") == "Download")
+        dl = next(n for n in m["flow"]["nodes"] if n.get("label", {}).get("text") == "Download export output")
         conn = next(c for c in m["connections"] if c["id"] == dl["connectionRef"])
         self.assertEqual(conn["adapter"]["family"], "rest")
         self.assertNotIn("chk.ucm-download", {f["id"] for f in b["review"]["findings"]})

@@ -147,6 +147,16 @@ class _Builder:
     def has_input_file(self):
         return any(s.get("kind") == "ftpServer" for s in self.req.get("sources", [])) or any(t.get("fileUpload") for t in self.req.get("targets", []))
 
+    def lookup(self, dotted):
+        cur = self.req
+        for part in dotted.split("."):
+            cur = cur.get(part, "unknown") if isinstance(cur, dict) else "unknown"
+        return cur
+
+    def per_record(self):
+        """True when a failed record must not stop the loop, so the scope has to sit INSIDE the loop body."""
+        return self.lookup("errorHandling.onRecordFailure") in ("skipAndContinue", "retry")
+
     def blocks(self, lst, ref):
         out = []
         for b in lst:
@@ -154,7 +164,7 @@ class _Builder:
             if cond:
                 skip = False
                 for k, v in cond.items():
-                    cur = self.has_input_file() if k == "hasInputFile" else self.req.get(k, "unknown")
+                    cur = self.has_input_file() if k == "hasInputFile" else self.lookup(k)
                     if cur not in v: skip = True
                 if skip: continue
             if b["kind"] == "autoTrigger":      # the trigger action follows the requirement, not the pattern
@@ -165,6 +175,16 @@ class _Builder:
 
     def block(self, b, ref):
         kind = b["kind"]
+        if kind == "scope" and b.get("perRecord") and self.per_record() and len(b["body"]) == 1 and b["body"][0]["kind"] == "forEach":
+            # Oracle documents that when a scope fails and its fault handler succeeds, processing continues AFTER the scope
+            # (fault.scope.outcome). A scope around the loop would therefore abandon the remaining records, so for a
+            # skip-and-continue or retry policy the scope is placed inside the loop body, around each record.
+            loop = dict(b["body"][0])
+            loop["body"] = [{"kind": "scope", "label": "Per record", "body": loop["body"], "faultHandler": b.get("faultHandler", [])}]
+            self.note("info", "the failure policy is '%s' per record, so the scope (and its fault handler) is placed inside the For each loop: a failed record is handled and the loop continues with the next record." % self.lookup("errorHandling.onRecordFailure"))
+            return self.block(loop, ref)
+        if kind == "scope" and b.get("perRecord") and not self.per_record() and b["body"] and b["body"][0]["kind"] == "forEach":
+            self.note("info", "the scope surrounds the whole For each loop, so a failed record ends the loop and processing continues after the scope. This matches an 'abort the run' policy; for skip-and-continue the scope must be inside the loop.")
         node = {"id": self.nid(), "kind": kind, "provenance": {"origin": "template", "ref": ref}, "status": "proposed", "needs": []}
         lab = b.get("label")
         if b.get("operation") and kind != "stageFile": node["operation"] = b["operation"]
@@ -179,7 +199,9 @@ class _Builder:
             cid = self.connection(role, b.get("forceKind"), b["endpoint"] if b.get("forceKind") else None)
             c = next(c for c in self.conns if c["id"] == cid)
             node["connectionRef"] = cid
-            node["label"] = {"text": lab, "from": "kindDefault"} if lab else {"text": c["displayName"], "from": "endpointName"}
+            if lab: node["label"] = {"text": lab, "from": "kindDefault"}
+            elif kind == "invoke": node["label"] = {"text": "Invoke " + c["displayName"], "from": "derived"}
+            else: node["label"] = {"text": c["displayName"], "from": "endpointName"}
             if c["status"] == "unverified":
                 node["status"] = "unverified"; node["needs"].append("confirm adapter and operation")
             elif not b.get("operation"):
@@ -189,12 +211,13 @@ class _Builder:
             if c.get("kbRefs"): node["kbRefs"] = list(c["kbRefs"])
         elif kind == "map":
             tgt = lab or "target"
+            to_trigger = tgt == "trigger"
             if tgt in ("target", "source", "trigger") or tgt.startswith("target"):
                 if tgt == "trigger":
                     tid = self.connection("trigger"); tgt = next(c for c in self.conns if c["id"] == tid)["displayName"]
                 else:
                     tgt = (self.ep(tgt) or {}).get("system", tgt)
-            node["label"] = {"text": tgt[:120], "from": "derived"}; node["mapTarget"] = tgt[:120]
+            node["label"] = {"text": ("Map response to caller" if to_trigger else "Map to " + tgt)[:120], "from": "derived"}; node["mapTarget"] = tgt[:120]
             node["needs"].append("source-to-target mapping (see mapping specification)")
         elif kind == "stageFile":
             node["label"] = {"text": lab or "StageFile1", "from": "kindDefault"}; node["name"] = lab or "StageFile1"
@@ -261,6 +284,34 @@ class _Builder:
         return node
 
 
+INCOMPLETE = "Incomplete implementation item: "
+
+
+def incomplete_items(req: dict, model: dict) -> list[str]:
+    """Things the requirements demand that the proposed diagram does NOT contain.  The diagram is never silently
+    treated as complete: each gap is reported here, written to the model diagnostics, the guide and the consistency check."""
+    from .review import walk                      # local import: review imports this package's helpers
+    nodes = [n for n, _ in walk(model["flow"]["nodes"])]
+    kinds = {n["kind"] for n in nodes}
+    err = req.get("errorHandling", {})
+    out = []
+    if err.get("notify") and "notification" not in kinds:
+        out.append(INCOMPLETE + "a failure notification is required, but the diagram has no Notification action. Add one in the fault path and decide the recipients.")
+    if req.get("processing", {}).get("duplicatePrevention") == "required":
+        out.append(INCOMPLETE + "duplicate prevention is required, but the diagram contains no duplicate check. The documentation read describes no built-in duplicate prevention, so design an idempotency key or a processed-key store.")
+    if err.get("recovery") in ("reprocessFile", "manual", "resubmitFailedInstances"):
+        out.append(INCOMPLETE + "the recovery approach '%s' is required, but the diagram does not draw a recovery path. Describe and test it separately." % err["recovery"])
+    if err.get("onTransientFailure") == "retry" and not any(n["kind"] == "while" and "retry" in n["label"]["text"].lower() for n in nodes):
+        out.append(INCOMPLETE + "retry on transient failures is required, but the diagram has no retry logic. Configure retry on the invoke (see the retry recommendation).")
+    if err.get("onRecordFailure") in ("skipAndContinue", "retry") and not any(n.get("faultHandlers") for n in nodes):
+        out.append(INCOMPLETE + "a per-record failure policy is required, but the diagram has no scope with a fault handler.")
+    if err.get("onRecordFailure") == "skipAndContinue":
+        for n in nodes:
+            if n["kind"] == "forEach" and not any(c["kind"] == "scope" and c.get("faultHandlers") for c in n.get("nodes", [])):
+                out.append(INCOMPLETE + "skip-and-continue is required, but the For each loop '%s' has no scope with a fault handler inside it, so one failed record would end the loop." % n["label"]["text"])
+    return out
+
+
 def design(req: dict, kb: KnowledgeBase | None = None) -> tuple[dict | None, dict]:
     """Returns (model or None, report).  The model is always schema-validated before being returned."""
     kb = kb or KnowledgeBase()
@@ -303,6 +354,8 @@ def design(req: dict, kb: KnowledgeBase | None = None) -> tuple[dict | None, dic
         "flow": {"nodes": nodes},
     }
     if req.get("oicVersion"): model["source"]["oicVersion"] = req["oicVersion"]
+    for msg in incomplete_items(req, {"flow": {"nodes": nodes}}):
+        b.note("warning", msg)
     b.diag.insert(0, {"level": "info", "message": "Proposed design from pattern '%s' (authority: %s). Not validated against an Oracle Integration instance." % (chosen["id"], chosen["authority"])})
     model["diagnostics"] = b.diag
     require_valid(model, "workflow.schema.json", "generated workflow model")

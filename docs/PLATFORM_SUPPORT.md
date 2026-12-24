@@ -1,15 +1,17 @@
-# Platform support (v0.1.0-beta)
+# Platform support
 
-"Tested" means the maintainers ran it; "format verified" means the package follows the vendor's published rules but was never installed there. Nothing marked "untested" should be assumed to work.
+Version 0.1.1-beta. "Tested" means the maintainers ran it. "Format verified" means the package follows the vendor's published rules but has never been installed there. Do not assume anything marked "not tested" works.
 
 | Platform | Package | Status | Evidence |
 |---|---|---|---|
-| **Claude Code 2.1.332**, Windows 11 | plugin marketplace zip; skill folder | **Tested** | `claude plugin validate` (marketplace and plugin), isolated install, `/oic-architecture-designer:oic-architecture-designer` invocation, discovery of the project skill, 8 headless runs with fresh natural-language requirements (explicit `/skill` and implicit triggering) |
-| Python **3.14.10**, Windows 11 | all | **Tested** | 90 unit/integration tests, 70 release checks (clean virtualenv, no packages, no network), selftest |
-| **Linux** (ubuntu-latest) and **Windows** (windows-latest), Python **3.10, 3.11, 3.12, 3.13, 3.14** | all | **Tested in GitHub Actions** | CI run #2 on commit `a7712a1`: offline selftest and the 90-test suite passed on all ten combinations; release-package build, checksum verification, reproducibility check and clean-environment package tests passed; git-history scan passed |
-| **macOS** (macos-latest, arm64), Python 3.10 and 3.14 | all | **Tested in GitHub Actions** (run #2) | macOS 3.11–3.13 are not run. macOS is a best-effort job because GitHub's macOS runners queued for 10–15 minutes (in run #1 four jobs were cancelled while queued; none failed) |
-| **Claude.ai / Claude Desktop** | `…-claude-ai.zip` | **Untested**, format verified | Anthropic's published zip layout and frontmatter allow-list are enforced by the build; no account access during packaging; Anthropic publishes no skill zip size limit |
-| **Codex** (CLI/IDE/app) | `…-codex.zip` | **Untested**, format verified | Discovery paths and `agents/openai.yaml` keys taken from OpenAI documentation; Codex not installed during packaging |
-| **ChatGPT** Skills | `…-chatgpt.zip` | **Untested, unverified** | OpenAI documents the upload path and eligible workspaces only; it documents no zip format, size limit or script-execution rules, and one OpenAI page says standalone skills run in the ChatGPT desktop app |
+| Claude Code 2.1.332, Windows 11 | plugin marketplace zip, or skill folder | Tested | `claude plugin validate`, install into an isolated configuration, invocation of `/oic-architecture-designer:oic-architecture-designer`, and 8 headless runs with fresh requirements (v0.1.0-beta) |
+| Python 3.14, Windows 11 | all | Tested | Unit tests, release checks in a clean virtual environment with no packages and no network, self-test |
+| Linux and Windows, Python 3.10 to 3.14 | all | Tested in GitHub Actions | Self-test and the unit tests on all ten combinations; package build, checksum, reproducibility and clean-environment checks; git history scan |
+| macOS, Python 3.10 and 3.14 | all | Tested in GitHub Actions, best effort | Passed on the v0.1.0-beta CI run. macOS runs as a separate job because GitHub's macOS runners sometimes queue for a long time. In one run four jobs were cancelled while queued and none failed. Python 3.11 to 3.13 are not run on macOS |
+| Claude.ai and Claude Desktop | `claude-ai.zip` | Not tested, format verified | The build enforces Anthropic's published zip layout and frontmatter fields. Nobody has uploaded it to claude.ai |
+| Codex (CLI, IDE, app) | `codex.zip` | Not tested, format verified | Discovery paths and `agents/openai.yaml` keys come from OpenAI documentation. Codex was not installed during packaging |
+| ChatGPT Skills | `chatgpt.zip` | Not tested, unverified | OpenAI documents the upload path and eligible workspaces only. It documents no zip format, size limit or script rules |
 
-Please report results from untested platforms through the *Platform test report* issue template.
+Results for the v0.1.1-beta changes: the unit tests and package checks were run locally on Windows with Python 3.14. The branch had not been through GitHub Actions when this was written.
+
+Please report results from untested platforms with the "Platform test report" issue template.

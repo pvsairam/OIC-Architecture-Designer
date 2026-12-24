@@ -16,6 +16,6 @@ try:
     md, bundle = generate(L(a.model), L(a.requirements) if a.requirements else None, spec, verify(spec) if spec else None, diagram=a.diagram)
 except ValidationFailed as e:
     print("error:", e, file=sys.stderr); [print("  ", m, file=sys.stderr) for m in e.errors[:15]]; sys.exit(2)
-pathlib.Path(a.output).write_text(md, encoding="utf8")
-if a.json: pathlib.Path(a.json).write_text(json.dumps(bundle, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+pathlib.Path(a.output).write_text(md, encoding="utf8", newline="\n")
+if a.json: pathlib.Path(a.json).write_text(json.dumps(bundle, indent=2, ensure_ascii=False) + "\n", encoding="utf8", newline="\n")
 print("wrote", a.output, "(review status: %s)" % bundle["review"]["status"], file=sys.stderr)

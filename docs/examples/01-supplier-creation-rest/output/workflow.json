@@ -1,0 +1,195 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "requirements",
+    "redactionApplied": true,
+    "oicVersion": "26.01"
+  },
+  "integration": {
+    "name": "Supplier onboarding API",
+    "description": "Expose a synchronous API that creates a supplier in Oracle ERP Cloud through its REST resources.",
+    "style": "appDrivenOrchestration",
+    "messageExchangePattern": "sync"
+  },
+  "connections": [
+    {
+      "id": "c_trigger",
+      "displayName": "REST trigger",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "trigger",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "trigger"
+      },
+      "access": "unknown",
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.trigger-security",
+        "adapter.rest.limits",
+        "adapter.rest.restrictions"
+      ]
+    },
+    {
+      "id": "c_target",
+      "displayName": "Fusion ERP",
+      "adapter": {
+        "type": "oracle-erp-cloud",
+        "family": "erpCloud"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.erp.scope",
+        "adapter.erp.security",
+        "adapter.erp.operations",
+        "adapter.erp.files",
+        "adapter.erp.mtom",
+        "adapter.erp.private",
+        "adapter.erp.restrictions"
+      ]
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "trigger",
+        "provenance": {
+          "origin": "template",
+          "ref": "rest-sync-proxy"
+        },
+        "status": "proposed",
+        "needs": [
+          "select operation / endpoint configuration"
+        ],
+        "connectionRef": "c_trigger",
+        "label": {
+          "text": "REST trigger",
+          "from": "endpointName"
+        },
+        "kbRefs": [
+          "adapter.rest.roles",
+          "adapter.rest.trigger-security",
+          "adapter.rest.limits",
+          "adapter.rest.restrictions"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "map",
+        "provenance": {
+          "origin": "template",
+          "ref": "rest-sync-proxy"
+        },
+        "status": "proposed",
+        "needs": [
+          "source-to-target mapping (see mapping specification)"
+        ],
+        "label": {
+          "text": "Map to Fusion ERP",
+          "from": "derived"
+        },
+        "mapTarget": "Fusion ERP"
+      },
+      {
+        "id": "n3",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "template",
+          "ref": "rest-sync-proxy"
+        },
+        "status": "proposed",
+        "needs": [
+          "select operation / endpoint configuration"
+        ],
+        "connectionRef": "c_target",
+        "label": {
+          "text": "Invoke Fusion ERP",
+          "from": "derived"
+        },
+        "kbRefs": [
+          "adapter.erp.scope",
+          "adapter.erp.security",
+          "adapter.erp.operations",
+          "adapter.erp.files",
+          "adapter.erp.mtom",
+          "adapter.erp.private",
+          "adapter.erp.restrictions"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "map",
+        "provenance": {
+          "origin": "template",
+          "ref": "rest-sync-proxy"
+        },
+        "status": "proposed",
+        "needs": [
+          "source-to-target mapping (see mapping specification)"
+        ],
+        "label": {
+          "text": "Map response to caller",
+          "from": "derived"
+        },
+        "mapTarget": "REST trigger"
+      },
+      {
+        "id": "n5",
+        "kind": "return",
+        "provenance": {
+          "origin": "template",
+          "ref": "rest-sync-proxy"
+        },
+        "status": "proposed",
+        "needs": [
+          "response mapping to the trigger"
+        ],
+        "label": {
+          "text": "Return",
+          "from": "kindDefault"
+        }
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "level": "info",
+      "message": "Proposed design from pattern 'rest-sync-proxy' (authority: design-heuristic). Not validated against an Oracle Integration instance."
+    },
+    {
+      "level": "info",
+      "message": "adapter for target 'Fusion ERP' is documentation-verified, but its archive type id was never observed in a real .iar: extraction of existing archives using it is unconfirmed.",
+      "nodeRef": "c_target"
+    },
+    {
+      "level": "warning",
+      "message": "Incomplete implementation item: a failure notification is required, but the diagram has no Notification action. Add one in the fault path and decide the recipients."
+    },
+    {
+      "level": "warning",
+      "message": "Incomplete implementation item: the recovery approach 'manual' is required, but the diagram does not draw a recovery path. Describe and test it separately."
+    },
+    {
+      "level": "warning",
+      "message": "Incomplete implementation item: retry on transient failures is required, but the diagram has no retry logic. Configure retry on the invoke (see the retry recommendation)."
+    }
+  ]
+}

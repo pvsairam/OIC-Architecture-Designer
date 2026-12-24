@@ -1,44 +1,143 @@
-# Installation (v0.1.0-beta)
+# Installation
 
-One canonical skill folder, `oic-architecture-designer/`, is packaged unchanged for every platform; only small wrapper files differ. Requirements: **Python 3.10 or newer** on the machine where the skill's scripts run (standard library only — no packages, no network). Platform facts below come from the vendors' documentation (read 2026-12-24); anything not testable here is marked **untested**.
+Version 0.1.1-beta. One skill folder, `oic-architecture-designer/`, is packaged for every platform. Only the small wrapper files differ.
 
-After installing anywhere, check it works:
+Platform status: only Claude Code is tested. Claude.ai, Claude Desktop, Codex and ChatGPT packages follow each vendor's published format but have not been installed there. Each section below says which it is. See [PLATFORM_SUPPORT.md](PLATFORM_SUPPORT.md) for the evidence.
 
+## 1. Prerequisites
+
+- Python 3.10 or newer where the scripts run. No packages are needed.
+- The assistant you want to use.
+
+Check Python:
+
+```powershell
+python --version
 ```
-python <skill-folder>/scripts/selftest.py --no-network
+
+```bash
+python3 --version
 ```
-Expected last line: `selftest: ALL PASSED` (use `python3` where `python` is not Python 3).
 
-## Claude (claude.ai / Claude Desktop)
-Package: `oic-architecture-designer-v0.1.0-beta-claude-ai.zip` (the skill folder is the root of the zip — Anthropic's instructions require this).
-1. Make sure code execution is on: Settings > Capabilities > *Create and edit files* (Enterprise owners: Organization settings > Plugins & skills — both *Code execution and file creation* and *Skills*).
-2. Add the skill: sidebar **Plugins** (or claude.ai/plugins) > **Add** > **Upload plugin**, choose the zip. Older interface: Customize > Skills > + > Upload a skill.
-3. Start a chat and describe an integration, or ask "use the oic-architecture-designer skill".
-Notes: skills are private until you share them; Anthropic publishes no zip size limit for skills (our zip is about 0.5 MB); the frontmatter uses only fields claude.ai accepts (`name`, `description`, `license`, `compatibility`, `metadata`). **Untested** on claude.ai (no account access during packaging).
+## 2. Download and verify a package
 
-## Claude Code
-Package: `oic-architecture-designer-v0.1.0-beta-claude-code.zip` (a local plugin marketplace).
-- **As a plugin (recommended):** unzip, then
-  `claude plugin marketplace add <unzipped-folder>` and `claude plugin install oic-architecture-designer@oic-architecture-designer-local`. Try it first without installing: `claude --plugin-dir <unzipped-folder>/plugins/oic-architecture-designer`. Plugin skills are invoked as `/oic-architecture-designer:oic-architecture-designer`.
-- **As a personal skill:** copy `plugins/oic-architecture-designer/skills/oic-architecture-designer` to `~/.claude/skills/` (all projects), or to `<project>/.claude/skills/` (one project, can be committed). Invoke with `/oic-architecture-designer`; Claude also loads it automatically when a request matches.
-- Claude Code asks permission before running the Python scripts; approve `python` for the session or add a permission rule if you prefer.
-Tested: plugin validation, marketplace install, and a real headless invocation (see the validation report).
+Packages are on the [releases page](https://github.com/pvsairam/OIC-Architecture-Designer/releases). The links below are for v0.1.1-beta. To install another release, change the version in the commands.
 
-## Codex (CLI, IDE, ChatGPT desktop app)
-Package: `oic-architecture-designer-v0.1.0-beta-codex.zip` (contains `.agents/skills/oic-architecture-designer/`).
-1. Unzip into your home folder (user-wide: `$HOME/.agents/skills/…`) or into a repository root (that repository only: `<repo>/.agents/skills/…`). Those are the documented discovery locations; `~/.codex/skills` is **not** a documented location.
-2. Restart Codex if the skill does not appear (list skills with `/skills`).
-3. Invoke explicitly with `$oic-architecture-designer` or describe the task; `agents/openai.yaml` (included) sets the display name and allows implicit use.
-4. Keep the sandbox in the default `workspace-write` mode so the scripts can write results into your workspace.
-**Untested** — Codex was not available during packaging. Codex plugin packaging was not attempted (its manifest schema was not verified).
+| Platform | Package |
+|---|---|
+| Claude Code | [oic-architecture-designer-v0.1.1-beta-claude-code.zip](https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/v0.1.1-beta/oic-architecture-designer-v0.1.1-beta-claude-code.zip) |
+| Claude.ai and Claude Desktop | [oic-architecture-designer-v0.1.1-beta-claude-ai.zip](https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/v0.1.1-beta/oic-architecture-designer-v0.1.1-beta-claude-ai.zip) |
+| Codex | [oic-architecture-designer-v0.1.1-beta-codex.zip](https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/v0.1.1-beta/oic-architecture-designer-v0.1.1-beta-codex.zip) |
+| ChatGPT | [oic-architecture-designer-v0.1.1-beta-chatgpt.zip](https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/v0.1.1-beta/oic-architecture-designer-v0.1.1-beta-chatgpt.zip) |
+| Checksums | [SHA256SUMS](https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/v0.1.1-beta/SHA256SUMS) |
 
-## ChatGPT
-Package: `oic-architecture-designer-v0.1.0-beta-chatgpt.zip` (identical content to the Claude zip).
-Documented path (OpenAI help article "Skills in ChatGPT"): sidebar **Plugins** > **Skills** tab > add menu > **Upload from your computer**; ChatGPT scans the upload before it becomes available (statuses *Needs Review* / *Blocked*). Skills are offered to eligible **Business, Enterprise, Healthcare and Edu** workspaces and an admin must enable skills and skill uploading. Invoke with `@oic-architecture-designer`.
-**Unverified and untested:** OpenAI documents no zip format, size limit or script-execution/network rules for ChatGPT skills, and one OpenAI page says standalone skills run in the ChatGPT *desktop app* (not web). The scripts need Python; if your workspace cannot run them, use the Codex route (the ChatGPT desktop app uses the same local skill folders) or run the tools on your own machine.
+Windows PowerShell (this downloads the Claude Code package; change `claude-code` for another):
 
-## Updating and removing
-Replace the installed folder with the newer one (restart the tool if it caches skills). To remove, delete the folder / remove the upload.
+```powershell
+$v = "v0.1.1-beta"
+$base = "https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/$v"
+$pkg = "oic-architecture-designer-$v-claude-code.zip"
+Invoke-WebRequest "$base/$pkg" -OutFile $pkg
+Invoke-WebRequest "$base/SHA256SUMS" -OutFile SHA256SUMS
+(Get-FileHash $pkg -Algorithm SHA256).Hash.ToLower()
+Select-String -Path SHA256SUMS -Pattern $pkg
+```
 
-## Checksums
-`SHA256SUMS` lists every package. Verify before installing: `sha256sum -c SHA256SUMS` (PowerShell: `Get-FileHash <zip> -Algorithm SHA256`).
+The two hashes must be identical.
+
+macOS and Linux:
+
+```bash
+v=v0.1.1-beta
+base=https://github.com/pvsairam/OIC-Architecture-Designer/releases/download/$v
+pkg=oic-architecture-designer-$v-claude-code.zip
+curl -fLO "$base/$pkg"
+curl -fLO "$base/SHA256SUMS"
+grep "$pkg" SHA256SUMS | sha256sum -c -        # on macOS: grep "$pkg" SHA256SUMS | shasum -a 256 -c -
+```
+
+## 3. Claude Code (tested)
+
+Windows PowerShell:
+
+```powershell
+Expand-Archive $pkg -DestinationPath oic-claude-code
+claude plugin marketplace add .\oic-claude-code
+claude plugin install oic-architecture-designer@oic-architecture-designer-local
+```
+
+macOS and Linux:
+
+```bash
+unzip "$pkg" -d oic-claude-code
+claude plugin marketplace add ./oic-claude-code
+claude plugin install oic-architecture-designer@oic-architecture-designer-local
+```
+
+To try it without installing: `claude --plugin-dir oic-claude-code/plugins/oic-architecture-designer`.
+
+As a personal skill instead of a plugin, copy the folder `plugins/oic-architecture-designer/skills/oic-architecture-designer` to `~/.claude/skills/` (PowerShell: `$HOME\.claude\skills\`), or into `<project>/.claude/skills/` for one project.
+
+Invoke it with `/oic-architecture-designer:oic-architecture-designer` (plugin) or `/oic-architecture-designer` (personal skill), or describe an integration and let Claude pick the skill. Claude Code asks before running the Python scripts.
+
+Run the self-test from the unzipped folder:
+
+```bash
+python3 oic-claude-code/plugins/oic-architecture-designer/skills/oic-architecture-designer/scripts/selftest.py --no-network
+```
+
+```powershell
+python oic-claude-code\plugins\oic-architecture-designer\skills\oic-architecture-designer\scripts\selftest.py --no-network
+```
+
+Update: `claude plugin marketplace update oic-architecture-designer-local`, then `claude plugin update oic-architecture-designer@oic-architecture-designer-local` (after replacing the unzipped folder with the new release).
+Uninstall: `claude plugin uninstall oic-architecture-designer@oic-architecture-designer-local`, then `claude plugin marketplace remove oic-architecture-designer-local`.
+
+## 4. Claude.ai and Claude Desktop (not tested)
+
+1. Turn on code execution: Settings, Capabilities, Create and edit files. On Enterprise, an owner must enable code execution and Skills under Organization settings.
+2. Open Plugins (claude.ai/plugins), choose Add, then Upload plugin, and select `oic-architecture-designer-v0.1.1-beta-claude-ai.zip`. In older interfaces the path is Customize, Skills, then Upload a skill.
+3. Start a chat and describe an integration, or ask Claude to use the oic-architecture-designer skill.
+
+Run the self-test by asking Claude: "Run the oic-architecture-designer self-test." Generated files appear as downloads in the chat. Update by uploading the newer zip. Remove the skill from the same Plugins page.
+
+## 5. Codex (not tested)
+
+Windows PowerShell:
+
+```powershell
+Expand-Archive "oic-architecture-designer-$v-codex.zip" -DestinationPath $HOME
+```
+
+macOS and Linux:
+
+```bash
+unzip "oic-architecture-designer-$v-codex.zip" -d "$HOME"
+```
+
+For one repository only, unzip into that repository's root instead. The skill lands in `.agents/skills/oic-architecture-designer/`, which is a documented Codex discovery location. Restart Codex if it does not appear (list skills with `/skills`). Invoke it with `$oic-architecture-designer`, or describe the task.
+
+Self-test: `python3 ~/.agents/skills/oic-architecture-designer/scripts/selftest.py --no-network` (PowerShell: `python $HOME\.agents\skills\oic-architecture-designer\scripts\selftest.py --no-network`).
+Update: unzip the new package over the old folder. Uninstall: delete `.agents/skills/oic-architecture-designer`.
+
+## 6. ChatGPT (not tested)
+
+OpenAI's help article "Skills in ChatGPT" describes the path: Plugins, then the Skills tab, then Upload from your computer. Choose `oic-architecture-designer-v0.1.1-beta-chatgpt.zip`. Skills are offered to eligible Business, Enterprise, Healthcare and Edu workspaces, and an admin must enable skills and uploads. Invoke it with `@oic-architecture-designer`.
+
+OpenAI documents no zip format, size limit or rules for running scripts in ChatGPT skills, so this route is unverified. If your workspace cannot run the scripts, use the Codex route, or run the scripts yourself from the source package.
+
+## 7. Where the output goes and how to open it
+
+- Claude Code and Codex write to a folder in your working directory. The skill's default is `oic-out/`.
+- Claude.ai and ChatGPT attach the files to the chat.
+- Open `diagram.html` by double-clicking it. It works offline in any modern browser.
+- Export: the SVG, PNG 2x and PNG 4x buttons in the top right save the diagram. The files download through the browser. Zoom with the buttons or the mouse wheel, and drag to pan.
+- Read `guide.md` in any text or Markdown viewer.
+
+## 8. Run from the source package (any platform)
+
+```bash
+unzip oic-architecture-designer-v0.1.1-beta-source.zip -d oic-src
+cd oic-src
+python3 oic-architecture-designer/scripts/oic_pipeline.py requirements docs/examples/05-employee-routing-switch/requirements.json -o oic-out
+```

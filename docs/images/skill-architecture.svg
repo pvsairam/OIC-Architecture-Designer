@@ -38,13 +38,10 @@
 <rect x="300" y="330" width="480" height="120" rx="30" fill="url(#amber)" stroke="#E5B98A" stroke-opacity=".6" stroke-dasharray="1 5" stroke-linecap="round"/>
 <text x="330" y="364" font-size="16" fill="#7F3C12">Knowledge base (127 entries, 20 declared gaps)</text>
 <text x="330" y="388" font-size="13.5" fill="#7F3C12">Paraphrased Oracle documentation with source URL, date and verification level.</text>
-<text x="330" y="410" font-size="13.5" fill="#7F3C12">Anything not found is reported as "not verified" — never filled from memory.</text>
+<text x="330" y="410" font-size="13.5" fill="#7F3C12">Anything not found is reported as "not verified"; never filled from memory.</text>
 <g filter="url(#sh)"><rect x="40" y="330" width="200" height="110" rx="30" fill="url(#tile)"/><rect x="40.8" y="330.8" width="198.4" height="108.4" rx="29.2" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
 <text x="140.0" y="379.0" text-anchor="middle" font-size="19" font-weight="500" fill="#0F3A38">Existing .iar</text>
 <text x="140.0" y="401.0" text-anchor="middle" font-size="13.5" fill="#6A665D">secondary mode</text></g>
-<g filter="url(#sh)"><rect x="570" y="468" width="0" height="0" rx="30" fill="url(#tile)"/><rect x="570.8" y="468.8" width="-1.6" height="-1.6" rx="29.2" fill="none" stroke="#fff" stroke-width="1.6" opacity=".9"/>
-<text x="570.0" y="474.0" text-anchor="middle" font-size="19" font-weight="500" fill="#0F3A38"></text>
-</g>
 <path d="M140 330 C140 280 940 290 940 246" fill="none" stroke="#1E3A36" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 8"/><circle cx="940" cy="248" r="4.2" fill="#19D1B3"/>
 <path d="M540 330 C540 300 675 300 675 240" fill="none" stroke="#1E3A36" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 8"/><circle cx="675" cy="246" r="4.2" fill="#19D1B3"/>
 <text x="40" y="490" font-size="13" fill="#6A665D">The hardened archive reader (in-memory, size/ratio/path checks, no connection properties) turns an .iar into the same workflow model.</text>

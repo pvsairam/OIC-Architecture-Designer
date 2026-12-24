@@ -1,107 +1,138 @@
 # OIC Architecture Designer
 
-**An open-source Agent Skill that turns business requirements into Oracle Integration (Gen3) architecture diagrams, implementation guides, test scenarios and a cited review — and can document an existing `.iar` archive.**
+## What is OIC Architecture Designer?
 
-[![CI](https://github.com/pvsairam/OIC-Architecture-Designer/actions/workflows/ci.yml/badge.svg)](https://github.com/pvsairam/OIC-Architecture-Designer/actions/workflows/ci.yml)
+OIC Architecture Designer is an open-source Agent Skill for Oracle Integration (Gen3). You describe an integration in plain language. The skill asks what is missing, proposes an architecture, and produces:
 
-Status: **v0.1.0-beta** · Licence: MIT · Works as one canonical skill folder for **Claude**, **Claude Code**, **Codex** and **ChatGPT** (see [platform support](docs/PLATFORM_SUPPORT.md) — only Claude Code is tested so far) · Python 3.10+, standard library only, fully offline.
+- a diagram (one offline HTML file with embedded SVG, plus SVG and PNG export)
+- an implementation guide with build steps, mappings, fault handling and security notes
+- functional test scenarios
+- a review that cites Oracle documentation and says what it did not check
 
-> ⚠️ **Beta.** Designs are *proposals*. They have never been built or run in an Oracle Integration instance, and the skill says so in every output. Oracle facts come only from a bundled, cited knowledge base; anything not found there is reported as **"not verified"**, never answered from memory. This project is independent and not affiliated with Oracle.
+It can also read an existing `.iar` archive and draw and document it. That is the secondary mode.
 
-![A design generated from a plain-language requirement](docs/images/design-from-requirements.png)
-*A paginated pull with per-record fault handling, generated from a business requirement and rendered offline in the skill's design system (HTML with embedded SVG; SVG and PNG export built in).*
+The skill is one folder (`oic-architecture-designer/`) that follows the Agent Skills format. The same folder is packaged for Claude, Claude Code, Codex and ChatGPT. Only Claude Code has been tested end to end. See [Supported platforms](#supported-platforms).
 
-## What it does
-- **Understands requirements, then asks.** Turns your description into structured requirements and returns ranked clarification questions (blocking / important / advisory) instead of guessing.
-- **Proposes an architecture** from 18 patterns (file → API, paginated pull, FBDI/HDL/ESS/BI Publisher, event relay, sync/async, routing, parallel fan-out, …) using documented adapters (REST, SOAP, FTP/SFTP, ERP/SCM, HCM, database).
-- **Enforces documented limits** — 5-minute synchronous flows, 6-hour scheduled runs, 5 parallel branches, 1 GB FTP reads, stage-file limits, private-endpoint and connectivity-agent restrictions — as questions or review errors.
-- **Writes the implementation guide** with build steps, connection prerequisites, mapping table, fault-handling/recovery/security recommendations (each marked *oracle-documented* with its source, or *design-heuristic*), functional test scenarios whose expected results say where they come from, and open items.
-- **Verifies mappings** against schemas or samples you provide (XSD, sample JSON/XML, CSV header). Without metadata they stay **UNVERIFIED**.
-- **Reviews the architecture** and states what was *and was not* checked — it never claims a design is defect-free.
-- **Visualises existing integrations** (secondary mode): hardened in-memory `.iar` reader, no connection properties ever read, unsupported constructs reported instead of guessed.
-- **Safe by design:** mandatory JSON Schema validation (fails closed), anonymiser and public-release scanner for sharing results.
+Version 0.1.1-beta. This is a beta. Every design is a proposal. No design has been built or run in an Oracle Integration instance, and the skill says so in its output. Oracle facts come from a bundled knowledge base of paraphrased documentation with source links. Anything not found there is reported as "not verified". This project is independent and is not affiliated with Oracle.
+
+## Architecture preview
+
+[![Invoice pull: a paged pull from a source system with a fault scope around each record](docs/gallery/erp-08-invoice-pull-paginated.png)](docs/gallery/erp-08-invoice-pull-paginated.png)
+
+*A scheduled pull that reads pages from a source API. The scope with the fault handler sits inside the For each loop, so a failed record is logged and the loop continues with the next record. The skill generated this diagram from a test requirement. The integration is illustrative. On a small screen, tap the image to open it at full size.*
+
+More diagrams: [five worked examples](docs/examples/README.md) and the [gallery](docs/gallery.md) of every generated scenario.
+
+## Features
+
+- Turns a requirement into structured questions, ranked as blocking, important or advisory. It does not guess.
+- Chooses from 18 patterns (file to API, paged pull, FBDI, HDL, ESS, BI Publisher, event relay, sync and async, routing, parallel fan-out and others) and from the documented adapters.
+- Enforces documented limits, such as the 5 minute synchronous limit, 6 hour scheduled runs, 5 parallel branches and the 1 GB FTP read limit. A broken limit becomes a question or a review error.
+- Writes an implementation guide. Each recommendation is marked `oracle-documented` with a source, or `design-heuristic`.
+- Checks mappings against schemas or samples that you supply. Without them, mappings stay `UNVERIFIED`.
+- Reports what the requirements ask for but the diagram does not contain (notification, duplicate prevention, recovery, retry) as incomplete implementation items.
+- Cross-checks its own output. `consistency.json` lists contradictions between the requirements, model, guide, scenarios and review. The pipeline exits with code 5 if it finds any.
+- Validates every model against a JSON Schema and fails closed.
+- Reads `.iar` files in memory with size, ratio and path checks. Connection properties are never read, and unsupported constructs are reported, not guessed.
 
 ![How the skill works](docs/images/skill-architecture.svg)
 
-| Requirement → architecture | Routing (Switch) | Parallel fan-out |
-|---|---|---|
-| ![](docs/images/design-from-requirements.png) | ![](docs/images/routing-switch.png) | ![](docs/images/parallel-fanout.png) |
+## Prerequisites
 
-<details><summary>Gallery: 23 of the 24 generated scenarios across ERP, HCM and SCM</summary>
+- Python 3.10 or newer on the machine where the skill's scripts run. The scripts use only the standard library.
+- One of the supported assistants: Claude Code, Claude.ai or Claude Desktop with code execution enabled, Codex, or ChatGPT Skills (eligible workspaces).
+- A modern browser to open the diagram.
 
-![ERP scenarios](docs/images/scenarios-erp.png)
-![HCM scenarios](docs/images/scenarios-hcm.png)
-![SCM scenarios](docs/images/scenarios-scm.png)
-</details>
+## Installation
 
-<details><summary>Secondary mode: an existing integration, anonymised</summary>
+Download the package for your platform from the [releases page](https://github.com/pvsairam/OIC-Architecture-Designer/releases), then follow [docs/INSTALL.md](docs/INSTALL.md). It has copyable Windows PowerShell and macOS or Linux commands for each platform, checksum verification, update and uninstall steps.
 
-![IAR visualisation](docs/images/iar-visualisation.png)
-</details>
+Quick check after any install (use `python3` where `python` is not Python 3):
 
-## Platform support
-| Platform | Status |
-|---|---|
-| Claude Code 2.1.332 (Windows 11) | ✅ **Tested** (plugin install, invocation, 8 real runs) |
-| Python 3.14, Windows 11 | ✅ **Tested** locally (90 tests, 70 release checks, clean virtualenv, offline) |
-| Linux and Windows × Python 3.10–3.14 | ✅ **GitHub Actions passed** (selftest + 90 tests; run #2) |
-| macOS × Python 3.10 and 3.14 | ✅ **GitHub Actions passed** (run #2); macOS is now a best-effort CI job because GitHub's macOS runners queue for long periods |
-| Claude.ai / Claude Desktop | ❓ **Untested** (format verified) |
-| Codex | ❓ **Untested** (format verified) |
-| ChatGPT Skills | ❓ **Untested, unverified** (OpenAI publishes no upload format or script rules) |
+```bash
+python <skill-folder>/scripts/selftest.py --no-network
+```
 
-Details and evidence: [docs/PLATFORM_SUPPORT.md](docs/PLATFORM_SUPPORT.md) · full report: [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md).
+The last line should read `selftest: ALL PASSED`.
 
-## Install
-Download a package from the [Releases](https://github.com/pvsairam/OIC-Architecture-Designer/releases) page and verify it against `SHA256SUMS`.
+## Getting started
 
-| Platform | Package | Steps (short) |
-|---|---|---|
-| Claude Code | `…-claude-code.zip` | unzip → `claude plugin marketplace add <folder>` → `claude plugin install oic-architecture-designer@oic-architecture-designer-local` (or copy the skill folder to `~/.claude/skills/`) |
-| Claude.ai / Desktop | `…-claude-ai.zip` | Plugins → Add → Upload plugin; code execution must be enabled |
-| Codex | `…-codex.zip` | unzip into `$HOME` (user) or a repository root → restart Codex → `$oic-architecture-designer` |
-| ChatGPT | `…-chatgpt.zip` | Skills → Upload from your computer (eligible workspaces) — untested |
+1. Install the skill for your platform.
+2. Describe an integration. For example:
 
-Full instructions: [docs/INSTALL.md](docs/INSTALL.md). Check any install with `python <skill-folder>/scripts/selftest.py --no-network` (expected: `selftest: ALL PASSED`).
+   > Every night we receive an order CSV (about 3 MB) on a partner SFTP server. Create each order in our order-management REST API. If a row fails, keep going and email support. Orders must not be created twice.
 
-## Use
-Describe an integration in your own words, for example:
+3. Answer the questions the skill asks.
+4. Open `diagram.html` from the output folder in a browser. Read `guide.md`.
 
-> *"Every night we receive an order CSV (about 3 MB) on a partner SFTP server. Create each order in our order-management REST API. If a row fails, keep going and email support. Orders must not be created twice."*
+Where the files are saved depends on the platform. In Claude Code and Codex they go to a folder in your working directory (`oic-out/` by default). In Claude.ai and ChatGPT they are attached to the chat for download. See [docs/USAGE.md](docs/USAGE.md).
 
-The skill writes `requirements.json`, asks what is missing, then produces `workflow.json`, `diagram.html`, `guide.md`, `review.json` and `test-scenarios.json` (or stops with questions). The same steps from the command line:
+## Usage examples
+
+The same steps work from the command line:
 
 ```bash
 python oic-architecture-designer/scripts/oic_design.py check requirements.json
 python oic-architecture-designer/scripts/oic_pipeline.py requirements requirements.json -o oic-out/
-python oic-architecture-designer/scripts/oic_pipeline.py iar MyIntegration.iar -o oic-out/ --anonymize   # secondary mode
-python oic-architecture-designer/scripts/kb_query.py --id adapter.ftp.size                              # cited documentation lookup
+python oic-architecture-designer/scripts/oic_pipeline.py iar MyIntegration.iar -o oic-out/ --anonymize
+python oic-architecture-designer/scripts/kb_query.py --id adapter.ftp.size
 ```
-More: [docs/USAGE.md](docs/USAGE.md) · [sample outputs](docs/example-output/) · [troubleshooting](docs/TROUBLESHOOTING.md).
 
-## Documentation
-| | |
+Five complete, reproducible examples, each with its requirements file, commands, diagram, guide, test scenarios and limitations:
+
+| Example | Pattern |
 |---|---|
-| What is verified, what is not | [limitations](oic-architecture-designer/references/limitations.md) · [capability matrix](oic-architecture-designer/references/capability-matrix.md) |
-| Knowledge base and research log | [kb](oic-architecture-designer/references/kb/) · [maintenance](oic-architecture-designer/references/kb-maintenance.md) · [research log](docs/phase5-report.md) |
-| Visual design system | [design contract](oic-architecture-designer/references/design-contract.md) |
-| Release | [release notes](CHANGELOG.md) · [validation report](docs/VALIDATION_REPORT.md) · [publishing checklist](docs/release/PUBLISH_CHECKLIST.md) |
+| [01 Supplier creation](docs/examples/01-supplier-creation-rest/README.md) | Synchronous REST to Oracle ERP Cloud |
+| [02 AP invoice import](docs/examples/02-ap-invoice-import-fbdi/README.md) | SFTP file to ERP Cloud with FBDI |
+| [03 Employee import](docs/examples/03-employee-import-hdl/README.md) | SFTP file to HCM Cloud with HDL |
+| [04 Report to SFTP](docs/examples/04-bi-publisher-report-to-sftp/README.md) | BI Publisher report, delivered to SFTP |
+| [05 Employee routing](docs/examples/05-employee-routing-switch/README.md) | Switch by country |
 
-## Quality
-90 unit/integration tests (incl. a 22,781-mutation differential test of the schema validator against the reference `jsonschema`), 29 end-to-end requirement scenarios (24 designed across ERP/HCM/SCM + 5 deliberately blocked) with cross-artefact consistency checks, 70 release-package checks in clean environments, and 8 real Claude Code runs with fresh requirements. GitHub Actions run the test suite on Linux and Windows (Python 3.10–3.14) and macOS (3.10, 3.14, best effort), build and verify the release packages and SHA-256 checksums, check that the build is reproducible, and scan the git history.
+Two more show safe handling: [incomplete requirements](docs/examples/06-incomplete-requirements/README.md) and an [unsupported pattern](docs/examples/07-unsupported-pattern/README.md).
 
-## Privacy
-Nothing leaves your machine: no network calls, no telemetry. `.iar` files are read in memory with size, ratio and path checks; connection properties (credentials, wallets) are never read. Customer material belongs in a git-ignored `private/` folder; use `anonymize_model.py` before sharing a model and `check_public_release.py` before distributing.
+## Expected outputs
 
-## Repository layout
-```
-oic-architecture-designer/   the canonical skill (SKILL.md, scripts, references, schemas, assets, tests)
-packaging/                   per-platform wrapper files (no code) and the design lock
-tools/                       release builder, package tests, git-history scanner
-docs/                        install, usage, platform support, reports, examples, images
-.github/                     CI, manual release workflow, issue/PR templates
-```
-Develop: `python -m unittest discover -s oic-architecture-designer/tests` · build packages: `python tools/build_release.py` · test them: `python tools/test_release.py`.
+For a requirement that is complete enough to design, the pipeline writes these files to the output folder:
 
-## Contributing, security, licence
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). Licence: **MIT** ([LICENSE](LICENSE)); third-party material (Inter font under the SIL OFL; cited, not redistributed, Oracle documentation) in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Oracle, Oracle Integration and Oracle Fusion are trademarks of Oracle and/or its affiliates.
+| File | Content |
+|---|---|
+| `workflow.json` | The validated model that everything else is generated from |
+| `diagram.html` | The diagram (open in a browser; SVG and PNG buttons export it) |
+| `guide.md` | The implementation guide |
+| `test-scenarios.json` | Functional test scenarios |
+| `review.json` | Findings and recommendations |
+| `consistency.json` | Contradictions found between the artifacts. Empty means none were found by these checks, not that the design is right |
+| `design-report.json`, `questions.json` | Why the pattern was chosen and which questions are still open |
+
+Exit codes: 0 done, 1 error, 2 schema validation failed, 3 blocked by questions or no matching pattern, 4 done but archive extraction incomplete, 5 consistency problems found.
+
+## Supported platforms
+
+| Platform | Status |
+|---|---|
+| Claude Code 2.1.332 on Windows 11 | Tested: plugin install, invocation and 8 runs with fresh requirements |
+| Python 3.10 to 3.14 on Linux and Windows | Tested in GitHub Actions |
+| Python 3.10 and 3.14 on macOS | Tested in GitHub Actions (best-effort job) |
+| Claude.ai and Claude Desktop | Not tested. The package follows Anthropic's published format |
+| Codex | Not tested. The package follows OpenAI's published layout |
+| ChatGPT Skills | Not tested. OpenAI documents no zip format or script rules |
+
+Details and evidence: [docs/PLATFORM_SUPPORT.md](docs/PLATFORM_SUPPORT.md).
+
+## Known limitations
+
+- No design has been run in Oracle Integration. Treat every output as a proposal to review.
+- The skill does not know your tenancy, release or limits. It checks the limits it has documented.
+- Eighteen patterns are covered. A requirement that matches none gets questions, not a design.
+- The knowledge base declares 20 gaps. They are listed in [limitations](oic-architecture-designer/references/limitations.md) and are never filled from memory.
+- Mapping checks only compare the samples or schemas you supply. They do not prove a mapping works in Oracle Integration.
+- Archive extraction supports single-integration archives. Unknown constructs are drawn as unknown and the run is marked incomplete.
+- Local scripts work offline, but your assistant may not. See [Privacy](SECURITY.md#privacy).
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Report vulnerabilities as described in [SECURITY.md](SECURITY.md). Run the tests with `python -m unittest discover -s oic-architecture-designer/tests`.
+
+## License
+
+MIT. See [LICENSE](LICENSE). Third-party notices (the Inter font under the SIL Open Font License) are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Oracle, Oracle Integration and Oracle Fusion are trademarks of Oracle and its affiliates.
