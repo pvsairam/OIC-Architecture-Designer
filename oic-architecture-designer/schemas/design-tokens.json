@@ -1,0 +1,251 @@
+{
+  "$comment": "Design tokens measured from approved-design-reference.webp (1672x941 px). Reference px are 1:1 SVG user units at scale 1. Colours were sampled from the image; where the image only shows a gradient the stops are the sampled ends.",
+  "version": "1.0.0",
+  "reference": {
+    "image": "approved-design-reference.webp",
+    "width": 1672,
+    "height": 941
+  },
+  "color": {
+    "canvas": "#FCF6EF",
+    "header": "#FAF5EE",
+    "headerRule": "#EBE4D8",
+    "dotGrid": "#D9D2C6",
+    "ink": "#0F0F0D",
+    "inkMuted": "#5B5850",
+    "inkSubtle": "#747169",
+    "node": {
+      "surfaceTop": "#F9F6EE",
+      "surfaceBottom": "#ECE5D7",
+      "ring": "#FFFFFF",
+      "shadow": "#8A7D66"
+    },
+    "icon": {
+      "flow": "#123233",
+      "flowAlt": "#022B1F",
+      "transform": "#9C5424",
+      "diagnostic": "#484637",
+      "fault": "#85461B"
+    },
+    "container": {
+      "forEachFill": "#F7F2E8",
+      "scopeFill": "#FFFBF5",
+      "mainBandFill": "#F8F4EC",
+      "mainBandStroke": "#E8E1D3",
+      "dottedStroke": "#3A3631",
+      "dottedStrokeSoft": "#8A8781"
+    },
+    "fault": {
+      "fillTop": "#FCEACE",
+      "fillBottom": "#FDECD4",
+      "stroke": "#F3D9B4",
+      "title": "#85461B"
+    },
+    "connector": {
+      "line": "#8A8781",
+      "pulse": "#37CBB0",
+      "pulseGlow": "#86FFEB",
+      "fault": "#C9824A"
+    },
+    "background": {
+      "sage": "#DADCD0",
+      "gold": "#E9D9B8"
+    },
+    "status": {
+      "unknown": "#B8B1A4",
+      "warning": "#C98A1B",
+      "error": "#B3402A"
+    }
+  },
+  "typography": {
+    "family": "Inter, 'Segoe UI', 'Helvetica Neue', Arial, system-ui, sans-serif",
+    "bundled": "Inter 300/400/500, latin subset, woff2, base64-inlined in HTML and in exported SVG (SIL OFL 1.1: assets/fonts/OFL-Inter.txt)",
+    "mono": "'JetBrains Mono', 'Cascadia Mono', Consolas, monospace",
+    "scale": {
+      "appTitle": {
+        "size": 28,
+        "weight": 500,
+        "tracking": "-0.01em"
+      },
+      "integrationName": {
+        "size": 26,
+        "weight": 300
+      },
+      "containerTitle": {
+        "size": 24,
+        "weight": 500
+      },
+      "laneTitle": {
+        "size": 21,
+        "weight": 400
+      },
+      "nodeLabel": {
+        "size": 20,
+        "weight": 400
+      },
+      "caption": {
+        "size": 14,
+        "weight": 400
+      }
+    },
+    "labelMaxChars": 26,
+    "labelWrap": "ellipsis-middle, full text in <title>"
+  },
+  "spacing": {
+    "unit": 8,
+    "node": {
+      "iconSize": 52,
+      "labelGap": 14,
+      "labelMaxWidth": 250,
+      "tile": 106,
+      "iconScale": 2.58
+    },
+    "pitch": {
+      "top": 200,
+      "inContainer": 232
+    },
+    "connector": {
+      "stroke": 3.3,
+      "dash": "0.1 8.2 (round caps = dots)",
+      "wave": "cubic Bezier, amplitude 13-19px, alternating sag",
+      "pulse": "r4 teal 19D1B3 + 11px blurred halo, 3.4s ease-in-out, fade in/out, 0.45s stagger"
+    },
+    "container": {
+      "forEach": {
+        "radius": 64,
+        "padding": 28,
+        "titleHeight": 64
+      },
+      "scope": {
+        "radius": 56,
+        "padding": 24,
+        "titleHeight": 60
+      },
+      "lane": {
+        "radius": 40,
+        "padding": 24,
+        "titleHeight": 44,
+        "gap": 24
+      },
+      "dotted": {
+        "stroke": 1.6,
+        "dash": "1.5 5"
+      },
+      "nesting": {
+        "insetPerLevel": 28
+      }
+    },
+    "canvas": {
+      "margin": 64,
+      "headerHeight": 68,
+      "dotGridPitch": 24,
+      "dotRadius": 1
+    }
+  },
+  "shape": {
+    "node": "squircle (superellipse n=3.7); terminal nodes (trigger/return/stop) n=2.7",
+    "layers": [
+      "ambient shadow dy16 blur14 7A6A4C@.20",
+      "contact shadow dy4 blur4.5 @.16",
+      "body gradient FDFBF6>F6F1E6>EAE2D2",
+      "top-left light radial",
+      "bottom shade radial",
+      "1.6px white rim fading to D9CDB6"
+    ]
+  },
+  "iconography": {
+    "grid": 24,
+    "stroke": 1.75,
+    "linecap": "round",
+    "linejoin": "round",
+    "fill": "none",
+    "colorByGroup": {
+      "flow": [
+        "trigger",
+        "scheduleTrigger",
+        "eventTrigger",
+        "invoke",
+        "return",
+        "callback",
+        "publish",
+        "callLocalIntegration",
+        "callProcess",
+        "stop"
+      ],
+      "transform": [
+        "map",
+        "assign",
+        "dataStitch",
+        "stageFile",
+        "function"
+      ],
+      "diagnostic": [
+        "logger",
+        "notification",
+        "wait",
+        "integrationMetadata"
+      ],
+      "fault": [
+        "raiseError",
+        "rethrow",
+        "throwNewFault"
+      ],
+      "container": [
+        "forEach",
+        "while",
+        "scope",
+        "switch",
+        "parallel"
+      ],
+      "unknown": [
+        "unknown"
+      ]
+    },
+    "glyphs": {
+      "trigger": "play triangle (outline)",
+      "scheduleTrigger": "clock face",
+      "eventTrigger": "bolt",
+      "invoke": "arrow entering bracket (->])",
+      "return": "arrow entering bracket (->])",
+      "map": "stacked layers (three chevron planes)",
+      "assign": "equals inside bracket",
+      "stageFile": "document with arrow",
+      "logger": "document with text lines",
+      "notification": "bell",
+      "wait": "hourglass",
+      "callLocalIntegration": "loop-arrow in bracket",
+      "callProcess": "branching nodes",
+      "dataStitch": "two merging paths",
+      "function": "f(x)",
+      "raiseError": "triangle with !",
+      "rethrow": "return arrow with !",
+      "throwNewFault": "bolt in triangle",
+      "stop": "square",
+      "callback": "arrow returning to circle",
+      "publish": "outgoing broadcast arcs",
+      "integrationMetadata": "tag",
+      "unknown": "question mark"
+    },
+    "note": "Reference image shows trigger, map (layers), invoke/return (arrow-bracket) and logger glyphs. Remaining glyphs follow the same 24-grid, rounded-stroke style and are marked PROPOSED in the design contract until approved."
+  },
+  "motion": {
+    "connectorPulse": {
+      "enabled": true,
+      "travel": "linear",
+      "duration": "2.6s",
+      "stagger": "0.35s per connector"
+    },
+    "reducedMotion": "disable pulse travel; keep dots static",
+    "staticExports": "PNG and print render a single frame with pulses at 50% position"
+  },
+  "exportDefaults": {
+    "pngScales": [
+      1,
+      2,
+      3
+    ],
+    "pngDpi": 192,
+    "padding": 32,
+    "backgroundIncluded": true
+  }
+}

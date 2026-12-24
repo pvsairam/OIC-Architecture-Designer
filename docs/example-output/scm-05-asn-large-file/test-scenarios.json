@@ -1,0 +1,172 @@
+[
+  {
+    "id": "TS-01",
+    "title": "End-to-end happy path",
+    "priority": "high",
+    "objective": "Valid input flows through every action in order.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "A representative valid input (message or file) is available."
+    ],
+    "steps": [
+      "Start the integration (run the schedule or use 'Submit now').",
+      "Watch the run in Monitoring > Integrations > Instances.",
+      "Compare the data received by each target with the input."
+    ],
+    "expected": [
+      {
+        "text": "The instance completes and the actions execute in the designed order: Schedule -> Supplier SFTP -> StageFile1 -> Scope1.",
+        "basis": "model-derived",
+        "kbRefs": []
+      },
+      {
+        "text": "The target system holds the expected data.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-h8-F",
+    "title": "Scope1: failure inside the scope",
+    "priority": "high",
+    "objective": "A failing action inside the scope is handled by its fault handler.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "A way to force a failure (invalid credential, unreachable endpoint, or a rejected record)."
+    ],
+    "steps": [
+      "Force the failure in an action inside the scope.",
+      "Run the integration.",
+      "Open the instance and its activity stream."
+    ],
+    "expected": [
+      {
+        "text": "The fault handler executes.",
+        "basis": "model-derived",
+        "kbRefs": []
+      },
+      {
+        "text": "The logger message appears in the activity stream.",
+        "basis": "documented",
+        "kbRefs": [
+          "actions.logger"
+        ]
+      },
+      {
+        "text": "What happens after the handler finishes (loop continues, run ends, fault returned) matches the requirement.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-n5-0",
+    "title": "ForEach1: no records",
+    "priority": "medium",
+    "objective": "An empty input must not fail the run.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Provide an input whose repeating element is empty."
+    ],
+    "expected": [
+      {
+        "text": "The loop body executes zero times, because the iteration count comes from the selected element.",
+        "basis": "inferred-from-documentation",
+        "kbRefs": [
+          "actions.foreach"
+        ]
+      },
+      {
+        "text": "The instance finishes without error.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-n5-N",
+    "title": "ForEach1: representative volume (400000 records)",
+    "priority": "high",
+    "objective": "All records are processed.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "Test data with the expected number of records."
+    ],
+    "steps": [
+      "Run with the volume test data.",
+      "Count records at the source and at the target."
+    ],
+    "expected": [
+      {
+        "text": "Source and target record counts match, or every difference is explained by a logged skip.",
+        "basis": "model-derived",
+        "kbRefs": []
+      },
+      {
+        "text": "In Production tracing, actions inside loops are not logged, so reconcile on the target side or use a non-production Debug run (up to 1000 iterations are traced).",
+        "basis": "documented",
+        "kbRefs": [
+          "tracing.levels"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-RERUN",
+    "title": "Re-run after a failed scheduled run",
+    "priority": "high",
+    "objective": "The documented limitation on recovery is handled by design.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Fail a scheduled run.",
+      "Apply the chosen recovery approach (reprocessFile)."
+    ],
+    "expected": [
+      {
+        "text": "Scheduled flows with schedule parameters cannot be resubmitted, so the chosen re-run path must restore the same outcome.",
+        "basis": "documented",
+        "kbRefs": [
+          "errors.resubmit"
+        ]
+      },
+      {
+        "text": "No record is lost or duplicated by the re-run.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-SEC-TRACE",
+    "title": "No sensitive payloads in the activity stream",
+    "priority": "medium",
+    "objective": "Production tracing does not expose payload data.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Run with sensitive test data at Production tracing.",
+      "Inspect the activity stream and downloaded logs."
+    ],
+    "expected": [
+      {
+        "text": "Audit and Debug record payloads and could expose sensitive data; Production does not record loop contents.",
+        "basis": "documented",
+        "kbRefs": [
+          "tracing.levels"
+        ]
+      }
+    ]
+  }
+]

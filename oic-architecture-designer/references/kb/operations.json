@@ -1,0 +1,227 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "operations",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "errors.resubmit",
+      "tags": [
+        "recovery",
+        "errors"
+      ],
+      "statement": "Oracle Integration does not resubmit automatically; resubmission is manual (single or bulk), only asynchronous faulted instances are recoverable, synchronous flows cannot be resubmitted, scheduled flows with schedule parameters are nonrecoverable, at most ten resubmissions apply per instance, a recovered instance may restart at its last wait/dehydration point, and discarded messages cannot be resubmitted.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/resubmit-failed-messages.html",
+        "title": "Resubmit Failed Messages",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "errors.management",
+      "tags": [
+        "errors"
+      ],
+      "statement": "The Errors page groups errors by integration and connection and supports resubmit, discard, instance view, activity stream, payload and business identifiers.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/error-management.html",
+        "title": "About Error Management",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "errors.activity-stream",
+      "tags": [
+        "errors",
+        "observability"
+      ],
+      "statement": "Failed instances can be investigated through the activity stream, payload view and log download from the Errors and Instance Details pages.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/view-error-messages-message-payload-activity-stream-failed-instances.html",
+        "title": "View Error Messages, Message Payload and Activity Stream of Failed Instances",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "tracing.levels",
+      "tags": [
+        "observability",
+        "security"
+      ],
+      "statement": "Tracing levels are Production (activity stream kept 32 days; loop contents and invoke/logger inside loops are not logged), Audit (adds trigger and invoke payloads; 8 days) and Debug (all payloads and loop actions, up to 1000 iterations; 24 hours then reset to Production; marked not recommended).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/activate-integration.html",
+        "title": "Activate an Integration",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Audit and Debug can expose sensitive payload data."
+      ]
+    },
+    {
+      "id": "errors.replay",
+      "tags": [
+        "recovery",
+        "duplicates"
+      ],
+      "statement": "'Allow to run again' (REST and AS2 triggers, structured payloads, not with the connectivity agent) lets an instance in any state be replayed as a new child instance from the beginning, unlike recovery which resumes at the last dehydration point.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/replay-integration-instances.html",
+        "title": "Replay an Integration Instance",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "errors.business-identifiers",
+      "tags": [
+        "observability"
+      ],
+      "statement": "Up to three business identifiers (one primary) can track payload fields on the Instances and Errors pages.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/business-identifiers-tracking-fields-messages.html",
+        "title": "About Business Identifiers for Tracking Fields in Messages",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "The page describes tracking only; it does not describe duplicate prevention."
+      ]
+    },
+    {
+      "id": "retry.invoke-logic",
+      "tags": [
+        "retry"
+      ],
+      "statement": "In projects, 'Add Retry Logic' on an invoke wraps it in a while loop with a scope and fault handler (defaults retryCount 3, wait 5 seconds, editable); it retries business and runtime faults and the fault types cannot be chosen.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/retry-invoke-connections-project.html",
+        "title": "Add Retry Logic to an Invoke Connection",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "schedule.basics",
+      "tags": [
+        "scheduled"
+      ],
+      "statement": "Scheduled integrations start at a chosen time or on demand (Run), are not meant for real-time data, never start a new instance while one is running, are throttled, and are terminated on user cancel, reactivation or after six hours.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/troubleshoot-scheduled-integrations.html",
+        "title": "Troubleshoot Scheduled Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "schedule.parameters",
+      "tags": [
+        "scheduled",
+        "batching"
+      ],
+      "statement": "Schedule parameters (scalar, up to five, values up to 256 characters) persist across runs (for example to remember a batch position), are updated with Assign actions and can be overridden for an ad hoc run.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/create-update-parameters-scheduled-integrations.html",
+        "title": "Create and Update Parameters for Scheduled Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "design.sync-async",
+      "tags": [
+        "sync",
+        "async",
+        "scheduled"
+      ],
+      "statement": "Model any synchronous flow longer than about two minutes as asynchronous; blocking synchronous calls must finish within 300 seconds and proxies may time out sooner; a synchronous integration that uses a schedule integration is an antipattern, and schedules should avoid running longer than about an hour.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/common-integration-style-pitfalls-design-best-practices.html",
+        "title": "Common Integration Style Pitfalls and Design Best Practices",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "design.fan-out",
+      "tags": [
+        "batching",
+        "async"
+      ],
+      "statement": "To send data to third parties efficiently, split work into a parent and child integrations linked by asynchronous (fire-and-forget) REST calls or a publish/subscribe queue so one slow call does not exceed the five-minute limit.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/common-integration-style-pitfalls-design-best-practices.html",
+        "title": "Common Integration Style Pitfalls and Design Best Practices",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "design.sync-vs-async",
+      "tags": [
+        "sync",
+        "async",
+        "recovery"
+      ],
+      "statement": "Synchronous failures return an error to the client and cannot be rerun; Oracle Integration saves every asynchronous request so an asynchronous instance can be rerun later; a common pattern is a synchronous front that returns immediately and starts an asynchronous child.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/how-choose-between-synchronous-asynchronous-integrations.html",
+        "title": "How to Choose Between Synchronous and Asynchronous Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fault.aggregation",
+      "tags": [
+        "fault",
+        "scheduled"
+      ],
+      "statement": "A predefined fault object can aggregate faults in parallel-processing scenarios; it is supported only in scheduled integrations; append is allowed in every listed scenario, clear is not allowed inside a parallel for-each or a stage-file read in segments.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-fault-aggregation-parallel-processing-scenarios.html",
+        "title": "Define Fault Aggregation in Parallel Processing Scenarios",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "sample.parking-lot",
+      "tags": [
+        "pattern",
+        "resiliency",
+        "duplicates"
+      ],
+      "statement": "Oracle's archived sample repository (UPL-1.0) demonstrates a 'parking lot' resiliency pattern with three flows: a request persister that stores request metadata and status in an Autonomous Transaction Processing table, a scheduled dispatcher, and an asynchronous processor.",
+      "source": {
+        "url": "https://github.com/oracle/cloud-asset-integration-oic-parkinglotpattern-sample",
+        "title": "oracle/cloud-asset-integration-oic-parkinglotpattern-sample (README)",
+        "retrieved": "2026-12-24"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Repository archived by its owner in September 2023 and read-only; the README does not list the Oracle Integration features used explicitly; sample material, not product documentation."
+      ]
+    }
+  ],
+  "gaps": [
+    "Idempotency and duplicate-prevention guidance, connection-level retry settings, adapter-level pagination or batching settings, and an 'Understand integration patterns' page were not found; do not assert them."
+  ]
+}

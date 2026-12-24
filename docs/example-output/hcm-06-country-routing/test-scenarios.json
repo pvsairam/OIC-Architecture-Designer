@@ -1,0 +1,194 @@
+[
+  {
+    "id": "TS-01",
+    "title": "End-to-end happy path",
+    "priority": "high",
+    "objective": "Valid input flows through every action in order.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "A representative valid input (message or file) is available."
+    ],
+    "steps": [
+      "Start the integration (call the trigger endpoint).",
+      "Watch the run in Monitoring > Integrations > Instances.",
+      "Compare the data received by each target with the input."
+    ],
+    "expected": [
+      {
+        "text": "The instance completes and the actions execute in the designed order: REST trigger -> Switch1 -> Return.",
+        "basis": "model-derived",
+        "kbRefs": []
+      },
+      {
+        "text": "The target system holds the expected data.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-n2-b3",
+    "title": "Switch1: Route 1",
+    "priority": "high",
+    "objective": "Each route is taken for matching input.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Send input that satisfies: country = US."
+    ],
+    "expected": [
+      {
+        "text": "Only the actions of this branch run.",
+        "basis": "model-derived",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-n2-b6",
+    "title": "Switch1: Route 2",
+    "priority": "high",
+    "objective": "Each route is taken for matching input.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Send input that satisfies: country = UK."
+    ],
+    "expected": [
+      {
+        "text": "Only the actions of this branch run.",
+        "basis": "model-derived",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-n2-b9",
+    "title": "Switch1: Otherwise",
+    "priority": "high",
+    "objective": "Each route is taken for matching input.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Send input that matches no routing expression."
+    ],
+    "expected": [
+      {
+        "text": "Only the actions of this branch run (the 'otherwise' branch is taken only if no routing expression resolves to true).",
+        "basis": "documented",
+        "kbRefs": [
+          "actions.switch"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-c_trigger-AUTH",
+    "title": "Trigger rejects unauthenticated calls",
+    "priority": "high",
+    "objective": "The trigger is protected.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Call the endpoint without credentials.",
+      "Call it with invalid credentials."
+    ],
+    "expected": [
+      {
+        "text": "The call is rejected and no instance runs.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      },
+      {
+        "text": "The trigger offers Basic Auth, OAuth token-based or JWT-based authentication over HTTPS.",
+        "basis": "documented",
+        "kbRefs": [
+          "adapter.rest.trigger-security"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-c_trigger-413",
+    "title": "Trigger payload above the service limit",
+    "priority": "medium",
+    "objective": "Oversized requests are refused cleanly.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "The payload limit for your instance (Service Limits page)."
+    ],
+    "steps": [
+      "Send a structured payload larger than the limit."
+    ],
+    "expected": [
+      {
+        "text": "The request is rejected with HTTP 413.",
+        "basis": "documented",
+        "kbRefs": [
+          "adapter.rest.limits"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-SYNC-ERR",
+    "title": "Caller behaviour on failure",
+    "priority": "high",
+    "objective": "The caller receives a defined result when processing fails.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Force a failure in the target call.",
+      "Observe the response to the caller."
+    ],
+    "expected": [
+      {
+        "text": "The response follows the designed fault contract.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      },
+      {
+        "text": "The failed synchronous instance cannot be resubmitted from Errors.",
+        "basis": "documented",
+        "kbRefs": [
+          "errors.resubmit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-SEC-TRACE",
+    "title": "No sensitive payloads in the activity stream",
+    "priority": "medium",
+    "objective": "Production tracing does not expose payload data.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Run with sensitive test data at Production tracing.",
+      "Inspect the activity stream and downloaded logs."
+    ],
+    "expected": [
+      {
+        "text": "Audit and Debug record payloads and could expose sensitive data; Production does not record loop contents.",
+        "basis": "documented",
+        "kbRefs": [
+          "tracing.levels"
+        ]
+      }
+    ]
+  }
+]

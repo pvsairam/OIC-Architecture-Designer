@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Payables register extract",
+  "goal": "Every morning run the payables register report in Oracle ERP Cloud and receive its output.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "daily 06:00 UTC"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "bip"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "recordsPerRun": 20000
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "notify": true,
+    "recovery": "manual",
+    "onTransientFailure": "failFast"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

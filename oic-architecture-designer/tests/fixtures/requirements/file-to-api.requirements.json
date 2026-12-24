@@ -1,0 +1,61 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Order file import",
+  "goal": "Every night, read the order file dropped on the partner SFTP server and create each order in the order management REST API.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "daily at 02:00 UTC"
+  },
+  "sources": [
+    {
+      "system": "Partner SFTP",
+      "kind": "ftpServer",
+      "protocol": "sftp",
+      "dataFormat": "csv",
+      "metadata": {
+        "provided": true,
+        "kind": "csvHeader",
+        "file": "orders_header.csv"
+      },
+      "auth": "ssh key",
+      "reachable": "public"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Order API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "metadata": {
+        "provided": true,
+        "kind": "sampleJson",
+        "file": "order_sample.json"
+      },
+      "auth": "oauth client credentials",
+      "reachable": "public"
+    }
+  ],
+  "processing": {
+    "iteration": "perRecord",
+    "ordering": "notRequired",
+    "idempotency": "required",
+    "transformations": [
+      "map CSV columns to the order JSON"
+    ],
+    "duplicatePrevention": "required"
+  },
+  "volume": {
+    "recordsPerRun": 5000,
+    "maxFileSizeMB": 4
+  },
+  "errorHandling": {
+    "onRecordFailure": "skipAndContinue",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

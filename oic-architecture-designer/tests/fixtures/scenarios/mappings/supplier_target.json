@@ -1,0 +1,7 @@
+{
+  "SupplierName": "Example",
+  "TaxIdentifier": "123",
+  "PrimaryContact": {
+    "EmailAddress": "contact-address-placeholder"
+  }
+}

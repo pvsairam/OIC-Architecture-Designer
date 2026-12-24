@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Bulk price recalculation API",
+  "goal": "Expose a synchronous API that recalculates all prices in ERP and returns when done (about 8 minutes).",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "expectedRunMinutes": 8
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  },
+  "responseMode": "synchronous"
+}

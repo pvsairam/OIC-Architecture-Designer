@@ -1,0 +1,170 @@
+[
+  {
+    "id": "TS-01",
+    "title": "End-to-end happy path",
+    "priority": "high",
+    "objective": "Valid input flows through every action in order.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "A representative valid input (message or file) is available."
+    ],
+    "steps": [
+      "Start the integration (call the trigger endpoint).",
+      "Watch the run in Monitoring > Integrations > Instances.",
+      "Compare the data received by each target with the input."
+    ],
+    "expected": [
+      {
+        "text": "The instance completes and the actions execute in the designed order: REST trigger -> Parallel1.",
+        "basis": "model-derived",
+        "kbRefs": []
+      },
+      {
+        "text": "The target system holds the expected data.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-n2-P",
+    "title": "Parallel1: all branches",
+    "priority": "high",
+    "objective": "All branches finish before the flow continues.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Run with all targets available.",
+      "Make one target fail (non-production)."
+    ],
+    "expected": [
+      {
+        "text": "The main flow resumes only after every branch has finished.",
+        "basis": "documented",
+        "kbRefs": [
+          "actions.parallel.faults"
+        ]
+      },
+      {
+        "text": "A failing branch has no branch-specific fault handler; the failure is handled by a scope inside the branch or the global fault handler.",
+        "basis": "documented",
+        "kbRefs": [
+          "actions.parallel.faults"
+        ]
+      },
+      {
+        "text": "Targets that succeeded are not rolled back.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      }
+    ]
+  },
+  {
+    "id": "TS-c_trigger-AUTH",
+    "title": "Trigger rejects unauthenticated calls",
+    "priority": "high",
+    "objective": "The trigger is protected.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Call the endpoint without credentials.",
+      "Call it with invalid credentials."
+    ],
+    "expected": [
+      {
+        "text": "The call is rejected and no instance runs.",
+        "basis": "to-confirm-at-runtime",
+        "kbRefs": []
+      },
+      {
+        "text": "The trigger offers Basic Auth, OAuth token-based or JWT-based authentication over HTTPS.",
+        "basis": "documented",
+        "kbRefs": [
+          "adapter.rest.trigger-security"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-c_trigger-413",
+    "title": "Trigger payload above the service limit",
+    "priority": "medium",
+    "objective": "Oversized requests are refused cleanly.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "The payload limit for your instance (Service Limits page)."
+    ],
+    "steps": [
+      "Send a structured payload larger than the limit."
+    ],
+    "expected": [
+      {
+        "text": "The request is rejected with HTTP 413.",
+        "basis": "documented",
+        "kbRefs": [
+          "adapter.rest.limits"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-REC",
+    "title": "Resubmit a failed asynchronous instance",
+    "priority": "high",
+    "objective": "Recovery works as documented.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail.",
+      "A faulted, recoverable instance."
+    ],
+    "steps": [
+      "Open Errors, select the failed instance and resubmit.",
+      "Repeat until the resubmission count would exceed ten."
+    ],
+    "expected": [
+      {
+        "text": "Resubmission is manual and the instance is tracked on its details page.",
+        "basis": "documented",
+        "kbRefs": [
+          "errors.resubmit"
+        ]
+      },
+      {
+        "text": "An eleventh resubmission is not possible.",
+        "basis": "documented",
+        "kbRefs": [
+          "errors.resubmit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "TS-SEC-TRACE",
+    "title": "No sensitive payloads in the activity stream",
+    "priority": "medium",
+    "objective": "Production tracing does not expose payload data.",
+    "preconditions": [
+      "All connections in the guide are created and tested in the target environment.",
+      "The integration is activated with Production tracing unless a test needs more detail."
+    ],
+    "steps": [
+      "Run with sensitive test data at Production tracing.",
+      "Inspect the activity stream and downloaded logs."
+    ],
+    "expected": [
+      {
+        "text": "Audit and Debug record payloads and could expose sensitive data; Production does not record loop contents.",
+        "basis": "documented",
+        "kbRefs": [
+          "tracing.levels"
+        ]
+      }
+    ]
+  }
+]

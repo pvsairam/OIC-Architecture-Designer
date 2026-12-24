@@ -1,0 +1,8 @@
+{
+  "name": "oic-architecture-designer",
+  "version": "0.1.0-beta",
+  "description": "Design Oracle Integration (Gen3) architectures from business requirements: clarifying questions, documented adapter and pattern selection, diagram, implementation guide, test scenarios and a cited review. Also documents existing .iar archives.",
+  "author": {"name": "OIC Architecture Designer contributors"},
+  "license": "MIT",
+  "keywords": ["oracle-integration", "oic", "architecture", "agent-skill"]
+}

@@ -1,0 +1,178 @@
+{
+  "$comment": "Endpoint kind -> adapter. support.documentation: verified = capabilities read from primary Oracle documentation (see KB ids); partial = only some facts; none = not covered. archiveTypeObserved = the adapter's applicationTypeRef was seen in a real .iar (needed for extraction support).",
+  "kinds": {
+    "restApi": {
+      "adapter": "rest",
+      "archiveType": "rest",
+      "family": "rest",
+      "documentation": "verified",
+      "archiveObserved": true,
+      "roles": {
+        "trigger": [
+          "adapter.rest.roles",
+          "adapter.rest.trigger-security",
+          "adapter.rest.limits",
+          "adapter.rest.restrictions"
+        ],
+        "invoke": [
+          "adapter.rest.roles",
+          "adapter.rest.invoke-security",
+          "adapter.rest.payloads",
+          "adapter.rest.private",
+          "adapter.rest.retry-504"
+        ]
+      }
+    },
+    "ftpServer": {
+      "adapter": "ftp",
+      "archiveType": "ftp",
+      "family": "ftp",
+      "documentation": "verified",
+      "archiveObserved": true,
+      "roles": {
+        "trigger": [
+          "adapter.ftp.roles",
+          "adapter.ftp.size"
+        ],
+        "invoke": [
+          "adapter.ftp.roles",
+          "adapter.ftp.protocols",
+          "adapter.ftp.formats",
+          "adapter.ftp.size",
+          "adapter.ftp.access",
+          "adapter.ftp.restrictions"
+        ]
+      }
+    },
+    "soapService": {
+      "adapter": "soap",
+      "archiveType": null,
+      "family": "soap",
+      "documentation": "verified",
+      "archiveObserved": false,
+      "roles": {
+        "trigger": [
+          "adapter.soap.roles",
+          "adapter.soap.security",
+          "adapter.soap.restrictions"
+        ],
+        "invoke": [
+          "adapter.soap.roles",
+          "adapter.soap.security",
+          "adapter.soap.restrictions"
+        ]
+      }
+    },
+    "erpCloud": {
+      "adapter": "oracle-erp-cloud",
+      "archiveType": null,
+      "family": "erpCloud",
+      "documentation": "verified",
+      "archiveObserved": false,
+      "roles": {
+        "trigger": [
+          "adapter.erp.scope",
+          "adapter.erp.operations",
+          "adapter.erp.private"
+        ],
+        "invoke": [
+          "adapter.erp.scope",
+          "adapter.erp.security",
+          "adapter.erp.operations",
+          "adapter.erp.files",
+          "adapter.erp.mtom",
+          "adapter.erp.private",
+          "adapter.erp.restrictions"
+        ]
+      }
+    },
+    "scmCloud": {
+      "adapter": "oracle-erp-cloud",
+      "archiveType": null,
+      "family": "scmCloud",
+      "documentation": "verified",
+      "archiveObserved": false,
+      "note": "No separate SCM adapter appears in the guides read: SCM events and web services are exposed by the ERP Cloud adapter (kb adapter.erp.scope).",
+      "roles": {
+        "trigger": [
+          "adapter.erp.scope",
+          "adapter.erp.operations",
+          "adapter.erp.private"
+        ],
+        "invoke": [
+          "adapter.erp.scope",
+          "adapter.erp.security",
+          "adapter.erp.operations",
+          "adapter.erp.files",
+          "adapter.erp.private"
+        ]
+      }
+    },
+    "hcmCloud": {
+      "adapter": "oracle-hcm-cloud",
+      "archiveType": null,
+      "family": "hcmCloud",
+      "documentation": "verified",
+      "archiveObserved": false,
+      "roles": {
+        "trigger": [
+          "adapter.hcm.operations"
+        ],
+        "invoke": [
+          "adapter.hcm.operations",
+          "adapter.hcm.security",
+          "adapter.hcm.restrictions"
+        ]
+      }
+    },
+    "database": {
+      "adapter": "database",
+      "archiveType": null,
+      "family": "database",
+      "documentation": "partial",
+      "archiveObserved": false,
+      "note": "Only the Oracle AI Database adapter guide was read; other database adapters (MySQL, PostgreSQL, Database Cloud Service) are named but their capabilities were not read.",
+      "roles": {
+        "trigger": [
+          "adapter.db.operations",
+          "adapter.db.restrictions"
+        ],
+        "invoke": [
+          "adapter.db.operations",
+          "adapter.db.restrictions",
+          "adapter.db.family"
+        ]
+      }
+    },
+    "other": {
+      "adapter": "unknown",
+      "archiveType": null,
+      "family": "unknown",
+      "documentation": "none",
+      "archiveObserved": false,
+      "roles": {
+        "trigger": [],
+        "invoke": []
+      }
+    },
+    "unknown": {
+      "adapter": "unknown",
+      "archiveType": null,
+      "family": "unknown",
+      "documentation": "none",
+      "archiveObserved": false,
+      "roles": {
+        "trigger": [],
+        "invoke": []
+      }
+    }
+  },
+  "triggerTypes": {
+    "rest": "restApi",
+    "soap": "soapService",
+    "schedule": null,
+    "file": "ftpServer",
+    "event": "erpCloud",
+    "unknown": null
+  }
+}

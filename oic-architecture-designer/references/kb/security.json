@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "security",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "agent.about",
+      "tags": [
+        "agent",
+        "network"
+      ],
+      "statement": "The connectivity agent connects private or on-premises systems to Oracle Integration without inbound ports: the agent initiates all communication over TLS (optionally through a proxy), keeps no data on premises, and does not support polling triggers for REST or SOAP; REST/SOAP callbacks go directly to Oracle Integration.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/connectivity-agent.html",
+        "title": "About the Connectivity Agent",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "agent.adapters",
+      "tags": [
+        "agent",
+        "adapters"
+      ],
+      "statement": "Adapters documented as working through the agent include REST, SOAP, File, FTP, Oracle AI Database, Database Cloud Service, MySQL, PostgreSQL, E-Business Suite, SAP, Kafka, JMS variants and others; the ERP Cloud, HCM Cloud and Oracle SaaS cloud adapters are not in the agent lists but use private endpoints.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/connectivity-agent.html",
+        "title": "About the Connectivity Agent",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Lists are long and were read through a summarising reader; check the page for a specific adapter."
+      ]
+    },
+    {
+      "id": "agent.requirements",
+      "tags": [
+        "agent"
+      ],
+      "statement": "Documented host requirements: JDK 17, at least 8 GB memory, a supported Linux or Windows Server release, non-root install, outbound OAuth 2.0 token access to Oracle Integration and the identity domain; not certified on Kubernetes; Windows proxies using NTLM do not work; running as a Windows service is not supported.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/requirements-connectivity-agent.html",
+        "title": "Connectivity Agent Requirements",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "agent.groups",
+      "tags": [
+        "agent",
+        "ha"
+      ],
+      "statement": "An instance can have up to five agent groups with up to two agents each; two agents per group are recommended for production and run active-active by default; File and FTP adapters should use the 'use only one agent at a time' setting, and MLLP requires it.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/plan-connectivity-agent-setup.html",
+        "title": "Plan the Connectivity Agent Setup",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "agent.operations",
+      "tags": [
+        "agent"
+      ],
+      "statement": "Agents update automatically with the service within a four-hour window without downtime (an update may require manual restart for SAP libraries); agent state is monitored under Observability > Agents; the OAuth token lifetime must stay at the one-hour default.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/upgrade-connectivity-agent-automatically.html",
+        "title": "Update the Connectivity Agent",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "agent.rest-policies",
+      "tags": [
+        "agent",
+        "rest",
+        "security"
+      ],
+      "statement": "REST invokes through the connectivity agent support only Basic Auth, OAuth Client Credentials, OAuth Resource Owner Password Credentials, OAuth Custom Two Legged and no security policy; OAuth Authorization Code, Custom Three Legged, API key, OAuth 1.0a, AWS Signature V4 and OCI Signature are not supported, and OpenAPI consumption does not work with the agent.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/rest-adapter-restrctions.html",
+        "title": "REST Adapter Restrictions",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "private-endpoint.about",
+      "tags": [
+        "private-endpoint",
+        "network"
+      ],
+      "statement": "A private endpoint routes outbound traffic from Oracle Integration to resources in one subnet of a VCN (same region, same tenancy) over a private OCI channel; one private endpoint is allowed per instance, it cannot be modified (delete and recreate), it is outbound only, and it needs a policy allowing management of virtual-network-family resources in the subnet's compartment.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/private-endpoints1.html",
+        "title": "About Private Endpoints",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "private-endpoint.usage",
+      "tags": [
+        "private-endpoint"
+      ],
+      "statement": "A connection uses a private endpoint by selecting it as the access type on a supporting adapter; the host must be a fully qualified domain name (an IP address makes Test fail); on-premises resources need the connectivity agent instead.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/use-private-endpoint-connection.html",
+        "title": "Use a Private Endpoint in a Connection",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "private-endpoint.adapters",
+      "tags": [
+        "private-endpoint",
+        "adapters"
+      ],
+      "statement": "Adapters documented as supporting private endpoints include REST (invoke only), SOAP, FTP, Oracle AI Database, Database Cloud Service, PostgreSQL, SQL Server, ERP Cloud, HCM Cloud, E-Business Suite, Salesforce, Workday, ServiceNow and many others; File, MLLP, MySQL, IBM DB2, IBM MQ, SAP (core), WebLogic JMS and SOA Suite are not in the list.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/connecting-endpoints-using-private-virtual-cloud-network-vcn_.html",
+        "title": "Adapters that Support Connecting to Private Endpoints",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Long list read through a summarising reader; verify the specific adapter on the page."
+      ]
+    },
+    {
+      "id": "private-endpoint.limits",
+      "tags": [
+        "private-endpoint",
+        "limits"
+      ],
+      "statement": "The console limits are one private endpoint per instance and one subnet per private endpoint.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/oracle-cloud-infrastructure-console-service-limits.html",
+        "title": "Console Service Limits",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "security.certificates",
+      "tags": [
+        "security",
+        "certificates"
+      ],
+      "statement": "Certificates are managed under Settings > Certificates with types Digital Signature, X.509 (SSL transport: trust .cer/.crt, identity .jks), SAML, PGP (public to encrypt, private to decrypt) and Signing key (PKCS1/PKCS8, needed for JWT client/user assertion REST policies); a missing root certificate causes an SSL exception until it is uploaded.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/upload-ssl-certificate.html",
+        "title": "Upload a Certificate to Connect with External Services",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Expiry handling beyond a filter by expiration date is not described."
+      ]
+    },
+    {
+      "id": "security.roles",
+      "tags": [
+        "security",
+        "roles"
+      ],
+      "statement": "Predefined service roles (ServiceAdministrator, ServiceDeveloper, ServiceMonitor, ServiceUser, ServiceInvoker, ServiceViewer; ServiceDeployer applies to RPA only) cannot be customised, and roles should be assigned to groups; ServiceInvoker can call REST/SOAP-exposed or scheduled integrations but cannot use the UI.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/oracle-integration-roles.html",
+        "title": "Service Roles",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "security.allowlist",
+      "tags": [
+        "security",
+        "network"
+      ],
+      "statement": "An allowlist limits inbound access to the instance and File Server to specified locations, in addition to normal authorisation.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/restrict-access-using-self-service-allowlist-capabilities.html",
+        "title": "Restrict Access to an Instance Using an Allowlist",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "security.rest.policies",
+      "tags": [
+        "security",
+        "rest"
+      ],
+      "statement": "REST invoke connections offer: AWS Signature V4, Basic, OAuth Client Credentials, Multi Key, OAuth Resource Owner Password, OAuth Authorization Code (optional PKCE), OAuth Custom Three/Two Legged, API Key, OAuth 1.0a One Legged, OCI Signature V1, OAuth Client Credentials using JWT Client Assertion, OAuth using JWT User Assertion, OCI Service Invocation, and none; only Basic Auth can serve both trigger and invoke.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/create-connection.html",
+        "title": "Create a Connection (REST Adapter)",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "security.rest.oauth-custom",
+      "tags": [
+        "security",
+        "rest",
+        "oauth"
+      ],
+      "statement": "Custom OAuth flows define access-token and refresh-token requests in curl syntax and parse the response by regular expression; credentials can be referenced as ${security_field_1..4} so they are obfuscated; Authorization Code and custom flows only work after 'Provide Consent'.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/create-connection.html",
+        "title": "Create a Connection (REST Adapter)",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "security.connection-test",
+      "tags": [
+        "security",
+        "rest"
+      ],
+      "statement": "Testing a REST Basic Authentication connection does not validate the credentials (it only opens the URL); validation requires an actual API call.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/create-connection.html",
+        "title": "Create a Connection (REST Adapter)",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "security.rest.tls",
+      "tags": [
+        "security",
+        "rest"
+      ],
+      "statement": "REST invoke connections default to TLS 1.3 when no version is selected; the REST and SOAP adapters do not support TLS 1.3 for inbound (trigger) calls.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/rest-adapter/create-connection.html",
+        "title": "Create a Connection (REST Adapter)",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45599-69, November 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "The restrictions pages state TLS 1.3 is not supported for inbound; the connection page states the outbound default."
+      ]
+    },
+    {
+      "id": "security.activity-data",
+      "tags": [
+        "security",
+        "observability"
+      ],
+      "statement": "Audit and Debug tracing and large payload logging can expose sensitive data; the activity stream can be pushed to OCI Logging, with large payloads going to Log Analytics.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/oracle-integration-oci/get-started-administration.html",
+        "title": "Administer Oracle Integration",
+        "retrieved": "2026-12-24",
+        "docRelease": "G13369-88, December 2026"
+      },
+      "verification": "fetched-summary"
+    }
+  ],
+  "gaps": [
+    "How connection credentials are stored or encrypted at rest (not stated on the pages read).",
+    "Data-in-transit and data-at-rest statements for the service as a whole.",
+    "Certificate expiry warnings and renewal behaviour."
+  ]
+}

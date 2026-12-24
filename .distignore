@@ -1,0 +1,4 @@
+# paths excluded from the public distribution (scanned by scripts/check_public_release.py)
+private/
+dist/
+dist-*/

@@ -1,0 +1,222 @@
+{
+  "review": {
+    "status": "warnings",
+    "findings": [
+      {
+        "id": "chk.open-items",
+        "category": "design",
+        "severity": "warning",
+        "text": "9 element(s) still have open items (see 'needs'); the design is not ready to build.",
+        "authority": "design-heuristic",
+        "kbRefs": [],
+        "nodes": [
+          "n2",
+          "n3",
+          "n4",
+          "n5",
+          "n6",
+          "n7",
+          "n8",
+          "n10",
+          "n11"
+        ]
+      },
+      {
+        "id": "chk.unguarded",
+        "category": "fault-handling",
+        "severity": "info",
+        "text": "Invoke(s) not covered by a scope fault handler.",
+        "authority": "design-heuristic",
+        "kbRefs": [
+          "actions.scope"
+        ],
+        "nodes": [
+          "n4"
+        ]
+      }
+    ],
+    "checksPerformed": [
+      "JSON Schema validation (mandatory)",
+      "structural invariants (unique ids, connection references)",
+      "trigger/response structure",
+      "fault-handler coverage of invokes",
+      "unsupported-construct and extraction-completeness scan",
+      "adapter verification against the knowledge base",
+      "requirement vs documented-behaviour conflicts (when requirements supplied)",
+      "knowledge-base version applicability"
+    ],
+    "checksNotPerformed": [
+      "runtime behaviour, performance and throughput",
+      "correctness of field mappings (unless a mapping specification is checked separately)",
+      "limits not present in the knowledge base (see knowledge-base gaps)",
+      "tenant configuration, permissions, network and certificates",
+      "business correctness of the requirements themselves"
+    ],
+    "knowledgeBaseGaps": [
+      "Dedicated Oracle pages for Switch, While, Assign, Logger and Data Stitch (options, limits, nesting) were not reached; only the action list entries are verified.",
+      "Precedence between named fault handlers and the catch-all inside one scope.",
+      "What happens after a fault handler that re-throws or throws a new fault completes, other than termination via Re-throw Fault.",
+      "Fault propagation from for-each iterations or parallel branches into scope handlers, and from child to parent integrations.",
+      "The full fault object definition and the error hospital page.",
+      "Capabilities of the MySQL, PostgreSQL, Database Cloud Service and Autonomous database adapters; security policies of the Oracle AI Database adapter.",
+      "Archive type identifiers (applicationTypeRef) for every adapter except rest and ftp.",
+      "ERP adapter REST/SOAP operation tables and the ESS callback payload fields (outside the text read).",
+      "HCM business events, HDL file-size limits and HDL zip requirements on the HCM adapter pages.",
+      "Fusion 26D guides for FBDI (Financials, SCM, Procurement), HCM Data Loader, ESS ErpIntegrationService, ReportService and BI Publisher limits: the book indexes are script-rendered and the linked lookups returned HTTP 403.",
+      "Default and maximum REST page size, REST rate or concurrency guidance, If-Match handling.",
+      "Release 27A: the 27a URLs serve 26D content at the time of reading; no 27A-specific documentation was found.",
+      "Contents of the FSCR skills, SKILLS_TAXONOMY and security notes (only the README and licence were read).",
+      "Per-edition limit tables other than data retention; the Robotic Process Automation, Decisions and Process Automation limit pages were not read.",
+      "Maximum number of connections per instance, connectivity agents per tenancy, and a general REST API rate limit (not stated on the pages read).",
+      "Idempotency and duplicate-prevention guidance, connection-level retry settings, adapter-level pagination or batching settings, and an 'Understand integration patterns' page were not found; do not assert them.",
+      "How connection credentials are stored or encrypted at rest (not stated on the pages read).",
+      "Data-in-transit and data-at-rest statements for the service as a whole.",
+      "Certificate expiry warnings and renewal behaviour.",
+      "The mapper function reference (XPath function groups, operators) and the supported XSLT/XPath version are in a separate mapper guide that was not read."
+    ],
+    "disclaimer": "This is an automated review against a limited, cited knowledge base. 'no-findings' does not mean the design is correct or defect-free; it must still be built, tested and reviewed in an Oracle Integration instance."
+  },
+  "recommendations": [
+    {
+      "id": "rec.fault.unguarded-invoke",
+      "category": "fault-handling",
+      "severity": "info",
+      "text": "Invoke actions outside any scope with a fault handler: decide per action whether a failure should abort the run, be logged and skipped, or be returned to the caller, then wrap it in a scope accordingly.",
+      "authority": "design-heuristic",
+      "kbRefs": [
+        "actions.scope"
+      ],
+      "nodes": [
+        "n4"
+      ]
+    },
+    {
+      "id": "rec.fault.aggregation",
+      "category": "fault-handling",
+      "severity": "info",
+      "text": "For loops in scheduled integrations: a predefined fault object can aggregate per-record faults (append inside the loop) and send them on after the loop; it is not available in non-scheduled integrations and 'clear' is not allowed inside a parallel loop.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "fault.aggregation",
+        "actions.foreach.parallel"
+      ]
+    },
+    {
+      "id": "rec.fault.loop-policy",
+      "category": "fault-handling",
+      "severity": "info",
+      "text": "Define the per-record failure policy (skip and continue / abort / retry) explicitly and test it; the knowledge base does not document what happens to the loop after a scope fault handler completes.",
+      "authority": "design-heuristic",
+      "kbRefs": [
+        "actions.scope"
+      ]
+    },
+    {
+      "id": "rec.recovery.scheduled",
+      "category": "recovery",
+      "severity": "info",
+      "text": "Scheduled flows with schedule parameters are not recoverable through resubmit: design a re-run or reprocessing path (e.g. keep the input file until the run is confirmed).",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "errors.resubmit"
+      ]
+    },
+    {
+      "id": "rec.security.tracing",
+      "category": "security",
+      "severity": "warning",
+      "text": "Keep the tracing level at Production for normal operation: Audit and Debug record payloads and can expose sensitive data; Debug is marked not recommended and resets after 24 hours.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "tracing.levels"
+      ]
+    },
+    {
+      "id": "rec.security.policy.c_source",
+      "category": "security",
+      "severity": "info",
+      "text": "Connection 'Fusion ERP' (oracle-erp-cloud): choose the security policy from the documented list for this adapter; store credentials only in the Oracle Integration connection, never in mappings, lookups or logs.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "adapter.erp.security"
+      ]
+    },
+    {
+      "id": "rec.security.policy.c_target",
+      "category": "security",
+      "severity": "info",
+      "text": "Connection 'Warehouse API' (rest): choose the security policy from the documented list for this adapter; store credentials only in the Oracle Integration connection, never in mappings, lookups or logs.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "adapter.rest.invoke-security"
+      ]
+    },
+    {
+      "id": "rec.fault.notify",
+      "category": "fault-handling",
+      "severity": "warning",
+      "text": "A failure notification was requested but the design has no Notification action; add one (To/From/Subject and body are configurable) in the fault path.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "actions.notification"
+      ]
+    },
+    {
+      "id": "rec.state.schedule-params",
+      "category": "reliability",
+      "severity": "info",
+      "text": "Schedule parameters (up to five, 256 characters each) persist across runs and are the documented way to remember a position (for example a page offset or batch number); they are updated with Assign actions.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "schedule.parameters",
+        "limits.schedule"
+      ]
+    },
+    {
+      "id": "rec.loop.ceiling",
+      "category": "reliability",
+      "severity": "info",
+      "text": "A while loop stops after 5,000 iterations and a scheduled run after 6 hours: define an explicit exit condition and a maximum polling/paging time.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "limits.loops",
+        "limits.flow-duration"
+      ]
+    },
+    {
+      "id": "rec.duplicates",
+      "category": "reliability",
+      "severity": "info",
+      "text": "The documentation read describes no built-in duplicate prevention. Make the target idempotent or keep a processed-key store; note that the REST invoke retries HTTP 504 three times by default (this can be disabled) and that replay creates a new instance from the start.",
+      "authority": "design-heuristic",
+      "kbRefs": [
+        "adapter.rest.retry-504",
+        "errors.replay",
+        "sample.parking-lot"
+      ]
+    },
+    {
+      "id": "rec.retry",
+      "category": "reliability",
+      "severity": "info",
+      "text": "For transient failures use the documented invoke retry logic (projects: while loop with scope and fault handler, defaults 3 attempts and 5 s wait, fault types cannot be selected) and avoid large retry counts; for scheduled for-each loops 'Enable Retry' retries a branch up to three times.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "retry.invoke-logic",
+        "actions.foreach.retry"
+      ]
+    },
+    {
+      "id": "rec.fault.global",
+      "category": "fault-handling",
+      "severity": "info",
+      "text": "Consider a global fault handler to return business faults to the caller or to log before the error hospital; it needs an invoke connection, ends in Re-throw Fault (or Stop to swallow the error), and exposes the fault name, faulted action and flow id.",
+      "authority": "oracle-documented",
+      "kbRefs": [
+        "actions.global-fault-handler",
+        "fault.global.content",
+        "fault.global.runtime"
+      ]
+    }
+  ]
+}

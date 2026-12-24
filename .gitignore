@@ -1,0 +1,9 @@
+# never publish customer material
+private/
+*.iar
+*.par
+*.zip
+__pycache__/
+*.pyc
+dist/
+dist-*/

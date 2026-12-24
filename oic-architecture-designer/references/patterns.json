@@ -1,0 +1,1115 @@
+{
+  "$comment": "Patterns are compositions of documented building blocks. authority: kb = the whole sequence of operations is described in primary documentation (ess chain, export submit); design-heuristic = building blocks and operation names are documented but their composition is engineering judgement; official-sample = modelled on an Oracle sample repository. Predicates are evaluated on the requirements; None in a list means 'not stated'.",
+  "version": "2.0.0",
+  "patterns": [
+    {
+      "id": "file-to-api-per-record",
+      "name": "File from SFTP/FTP (under 10 MB), processed record by record into an API",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "sourceKinds": [
+          "ftpServer"
+        ],
+        "targetKinds": [
+          "restApi",
+          "soapService",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "database",
+          "other"
+        ],
+        "targetMechanism": [
+          "restApi",
+          "soap",
+          "unknown",
+          null
+        ],
+        "iteration": [
+          "perRecord"
+        ],
+        "fileSizeMB": {
+          "max": 10
+        }
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source"
+        },
+        {
+          "kind": "stageFile",
+          "operation": "Read Entire File",
+          "label": "StageFile1"
+        },
+        {
+          "kind": "scope",
+          "label": "Scope1",
+          "body": [
+            {
+              "kind": "forEach",
+              "label": "ForEach1",
+              "body": [
+                {
+                  "kind": "map",
+                  "label": "target"
+                },
+                {
+                  "kind": "invoke",
+                  "endpoint": "target"
+                }
+              ]
+            }
+          ],
+          "faultHandler": [
+            {
+              "kind": "logger",
+              "label": "Logger1"
+            }
+          ]
+        }
+      ],
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "adapter.ftp.size",
+        "stagefile.operations",
+        "stagefile.read-entire",
+        "actions.foreach",
+        "actions.scope",
+        "actions.logger",
+        "fault.aggregation"
+      ],
+      "constraints": [
+        "Read Entire File is documented for files under 10 MB; above that use the segments pattern.",
+        "Fault aggregation of per-record failures exists only in scheduled integrations."
+      ],
+      "patternNeeds": []
+    },
+    {
+      "id": "file-to-api-segments",
+      "name": "Large file from SFTP/FTP read in segments, record by record into an API",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "sourceKinds": [
+          "ftpServer"
+        ],
+        "targetKinds": [
+          "restApi",
+          "soapService",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "database",
+          "other"
+        ],
+        "targetMechanism": [
+          "restApi",
+          "soap",
+          "unknown",
+          null
+        ],
+        "iteration": [
+          "perRecord"
+        ],
+        "fileSizeMB": {
+          "min": 10
+        }
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source"
+        },
+        {
+          "kind": "stageFile",
+          "operation": "Read File in Segments",
+          "label": "StageFile1"
+        },
+        {
+          "kind": "scope",
+          "label": "Scope1",
+          "body": [
+            {
+              "kind": "forEach",
+              "label": "ForEach1",
+              "body": [
+                {
+                  "kind": "map",
+                  "label": "target"
+                },
+                {
+                  "kind": "invoke",
+                  "endpoint": "target"
+                }
+              ]
+            }
+          ],
+          "faultHandler": [
+            {
+              "kind": "logger",
+              "label": "Logger1"
+            }
+          ]
+        }
+      ],
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "adapter.ftp.size",
+        "limits.adapters.ftp",
+        "stagefile.read-segments",
+        "limits.stage-file",
+        "actions.foreach",
+        "actions.scope",
+        "limits.flow-duration"
+      ],
+      "constraints": [
+        "Read File in Segments cannot use JSON or opaque schemas and creates its own scope for per-segment processing.",
+        "Scheduled instances are aborted after six hours; check the run time of the full file."
+      ],
+      "patternNeeds": [
+        "segment size (200-2000 records)"
+      ]
+    },
+    {
+      "id": "file-to-erp-fbdi",
+      "name": "File transferred to Oracle ERP/SCM Cloud through file-based data import (FBDI)",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule",
+          "file"
+        ],
+        "sourceKinds": [
+          "ftpServer"
+        ],
+        "targetKinds": [
+          "erpCloud",
+          "scmCloud"
+        ],
+        "targetMechanism": [
+          "fbdi"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "autoTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "operation": "Import Bulk Data into Oracle ERP Cloud"
+        }
+      ],
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "fusion.fbdi.invoke",
+        "fusion.fbdi.callback",
+        "adapter.erp.files",
+        "adapter.erp.scope",
+        "limits.adapters.ftp"
+      ],
+      "constraints": [
+        "The FBDI invoke operation, its ZIP/CSV/manifest input and the callback are documented; how the file reaches the invoke (for example mapping a file reference from the FTP adapter) is not documented in the pages read and must be confirmed.",
+        "The import ZIP must contain a CSV data file and a manifest/properties file with the job name and parameters.",
+        "Completion is signalled by a business event: build a separate callback integration (or enable the callback option).",
+        "UCM uploads up to 1 GB are documented, but unzip/virus scan can fail on ERP size limits."
+      ],
+      "patternNeeds": [
+        "callback integration for import completion"
+      ]
+    },
+    {
+      "id": "file-to-hcm-hdl",
+      "name": "File transferred to Oracle HCM Cloud with HCM Data Loader (HDL)",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule",
+          "file"
+        ],
+        "sourceKinds": [
+          "ftpServer"
+        ],
+        "targetKinds": [
+          "hcmCloud"
+        ],
+        "targetMechanism": [
+          "hdl"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "autoTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "description": "invoke business objects with HCM Data Loader"
+        }
+      ],
+      "kbRefs": [
+        "adapter.ftp.roles",
+        "adapter.hcm.operations",
+        "adapter.hcm.restrictions",
+        "limits.adapters.ftp"
+      ],
+      "constraints": [
+        "HDL file format, zip requirements, size limits and status retrieval were not found in the documentation read: confirm them in the HCM Data Loader guide."
+      ],
+      "patternNeeds": [
+        "HDL file layout and size limits",
+        "how HDL job status will be monitored"
+      ]
+    },
+    {
+      "id": "erp-ess-job-chain",
+      "name": "Upload a data file and run a (non-FBDI) ESS job, polling until it finishes",
+      "authority": "kb",
+      "when": {
+        "trigger": [
+          "schedule",
+          "rest",
+          "file"
+        ],
+        "targetKinds": [
+          "erpCloud",
+          "scmCloud"
+        ],
+        "targetMechanism": [
+          "ess"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "autoTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "label": "Upload",
+          "operation": "ERPIntegrationService::uploadFileToUCM",
+          "connection": "target",
+          "onlyIf": {
+            "hasInputFile": [
+              true
+            ]
+          }
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "label": "Submit",
+          "operation": "ERPIntegrationService::submitEssJobRequest",
+          "connection": "target"
+        },
+        {
+          "kind": "while",
+          "label": "While1",
+          "condition": "job not in a final state",
+          "body": [
+            {
+              "kind": "wait",
+              "label": "Wait1"
+            },
+            {
+              "kind": "invoke",
+              "endpoint": "target",
+              "label": "Status",
+              "operation": "ERPIntegrationService::getEssJobStatus",
+              "connection": "target"
+            }
+          ]
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "label": "Logs",
+          "operation": "ERPIntegrationService::downloadEssJobExecutionDetails",
+          "connection": "target"
+        }
+      ],
+      "kbRefs": [
+        "fusion.ess.non-fbdi",
+        "adapter.erp.operations",
+        "actions.while",
+        "actions.wait",
+        "limits.loops",
+        "limits.flow-duration"
+      ],
+      "constraints": [
+        "The four operation names are documented; ESS job parameters and callback fields are not (confirm in the External Data Integration Services material).",
+        "A while loop is limited to 5,000 iterations and the whole scheduled run to 6 hours; set the Wait interval accordingly.",
+        "The upload step is included only when a data file must be sent to Fusion (a file source, or a target marked fileUpload).",
+        "Design judgement (not documented): an ESS job that ends in an error state is not by itself an Oracle Integration fault; if the failure must reach the error list, test the final status after polling and raise a fault (Throw New Fault)."
+      ],
+      "patternNeeds": [
+        "ESS job name and parameters",
+        "maximum polling time"
+      ]
+    },
+    {
+      "id": "erp-bip-export-submit",
+      "name": "Start a BI Publisher based export in ERP Cloud (ExportBulkData) and receive a callback",
+      "authority": "kb",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "targetKinds": [
+          "erpCloud",
+          "scmCloud"
+        ],
+        "targetMechanism": [
+          "bip"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "operation": "ExportBulkData"
+        }
+      ],
+      "kbRefs": [
+        "fusion.rest.export-bulk",
+        "adapter.erp.restrictions",
+        "adapter.erp.operations"
+      ],
+      "constraints": [
+        "SubmitJobwithOutput is being deprecated; ExportBulkData is the documented replacement.",
+        "The result arrives asynchronously: build the delivery flow with the 'erp-export-deliver' pattern."
+      ],
+      "patternNeeds": [
+        "report path and parameters",
+        "callback integration (erp-export-deliver)"
+      ]
+    },
+    {
+      "id": "erp-export-deliver",
+      "name": "Deliver an ERP Cloud export when the completion callback arrives",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "event"
+        ],
+        "triggerSystemKinds": [
+          "erpCloud",
+          "scmCloud"
+        ],
+        "targetKinds": [
+          "ftpServer",
+          "restApi"
+        ],
+        "sourceMechanism": [
+          "bip"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "eventTrigger",
+          "endpoint": "trigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source",
+          "connection": "source_download",
+          "forceKind": "restApi",
+          "label": "Download",
+          "description": "fetch the exported ZIP by document id (getDocumentForDocumentId); the ERP Cloud adapter cannot download from UCM, so this call uses a separate REST connection to the Fusion service"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target"
+        }
+      ],
+      "kbRefs": [
+        "fusion.rest.export-bulk",
+        "adapter.erp.operations",
+        "adapter.erp.private",
+        "adapter.erp.files"
+      ],
+      "constraints": [
+        "Business events are not supported on private endpoints.",
+        "The ERP Cloud adapter does not support downloading files from UCM (documented), so the download is modelled with a separate REST connection; confirm the Fusion service and operation."
+      ],
+      "patternNeeds": [
+        "document id handling"
+      ]
+    },
+    {
+      "id": "paginated-api-pull",
+      "name": "Scheduled pull from a paged API, processed per record into a target",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "sourceKinds": [
+          "restApi",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "soapService"
+        ],
+        "targetKinds": [
+          "restApi",
+          "soapService",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "database",
+          "other",
+          "ftpServer"
+        ],
+        "pagination": [
+          "required"
+        ],
+        "iteration": [
+          "perRecord"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "assign",
+          "label": "Assign1",
+          "description": "initialise the page offset (schedule parameters can persist a position across runs)"
+        },
+        {
+          "kind": "while",
+          "label": "While1",
+          "condition": "hasMore = true",
+          "body": [
+            {
+              "kind": "invoke",
+              "endpoint": "source",
+              "description": "request one page (limit/offset)"
+            },
+            {
+              "kind": "scope",
+              "label": "Scope1",
+              "body": [
+                {
+                  "kind": "forEach",
+                  "label": "ForEach1",
+                  "body": [
+                    {
+                      "kind": "map",
+                      "label": "target"
+                    },
+                    {
+                      "kind": "invoke",
+                      "endpoint": "target"
+                    }
+                  ]
+                }
+              ],
+              "faultHandler": [
+                {
+                  "kind": "logger",
+                  "label": "Logger1"
+                }
+              ]
+            },
+            {
+              "kind": "assign",
+              "label": "Assign2",
+              "description": "advance the offset"
+            }
+          ]
+        }
+      ],
+      "kbRefs": [
+        "fusion.rest.pagination",
+        "actions.while",
+        "limits.loops",
+        "schedule.parameters",
+        "actions.foreach",
+        "actions.scope",
+        "limits.flow-duration"
+      ],
+      "constraints": [
+        "Fusion REST collections page with limit, offset and hasMore; sort with orderBy for stable paging; default and maximum page sizes were not found.",
+        "A while loop is limited to 5,000 iterations and a scheduled run to 6 hours."
+      ],
+      "patternNeeds": [
+        "page size",
+        "ordering attribute"
+      ]
+    },
+    {
+      "id": "scheduled-api-sync",
+      "name": "Scheduled pull from one system, push to another, per record",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "sourceKinds": [
+          "restApi",
+          "soapService",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "database",
+          "other"
+        ],
+        "targetKinds": [
+          "restApi",
+          "soapService",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "database",
+          "other",
+          "ftpServer"
+        ],
+        "iteration": [
+          "perRecord"
+        ],
+        "pagination": [
+          "notRequired",
+          "unknown",
+          null
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source"
+        },
+        {
+          "kind": "scope",
+          "label": "Scope1",
+          "body": [
+            {
+              "kind": "forEach",
+              "label": "ForEach1",
+              "body": [
+                {
+                  "kind": "map",
+                  "label": "target"
+                },
+                {
+                  "kind": "invoke",
+                  "endpoint": "target"
+                }
+              ]
+            }
+          ],
+          "faultHandler": [
+            {
+              "kind": "logger",
+              "label": "Logger1"
+            }
+          ]
+        }
+      ],
+      "kbRefs": [
+        "actions.foreach",
+        "actions.scope",
+        "actions.logger",
+        "fault.aggregation",
+        "schedule.basics"
+      ],
+      "constraints": [
+        "Scheduled integrations with schedule parameters are not recoverable through resubmit.",
+        "If the source returns pages, use the paginated pull pattern."
+      ],
+      "patternNeeds": []
+    },
+    {
+      "id": "hcm-atom-feed-to-api",
+      "name": "Poll an HCM Atom feed on a schedule and forward each entry",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "sourceKinds": [
+          "hcmCloud"
+        ],
+        "sourceMechanism": [
+          "atomFeed"
+        ],
+        "targetKinds": [
+          "restApi",
+          "soapService",
+          "erpCloud",
+          "hcmCloud",
+          "scmCloud",
+          "database",
+          "other",
+          "ftpServer"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source",
+          "description": "subscribe to the Atom feed (scheduled polling)"
+        },
+        {
+          "kind": "scope",
+          "label": "Scope1",
+          "body": [
+            {
+              "kind": "forEach",
+              "label": "ForEach1",
+              "body": [
+                {
+                  "kind": "map",
+                  "label": "target"
+                },
+                {
+                  "kind": "invoke",
+                  "endpoint": "target"
+                }
+              ]
+            }
+          ],
+          "faultHandler": [
+            {
+              "kind": "logger",
+              "label": "Logger1"
+            }
+          ]
+        }
+      ],
+      "kbRefs": [
+        "adapter.hcm.operations",
+        "actions.foreach",
+        "actions.scope"
+      ],
+      "constraints": [
+        "Atom feed subscription is an invoke-direction, scheduled polling operation."
+      ],
+      "patternNeeds": [
+        "feed name and polling interval"
+      ]
+    },
+    {
+      "id": "hcm-extract-to-sftp",
+      "name": "Collect an HCM extract delivered to UCM and write it to SFTP",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "schedule"
+        ],
+        "sourceKinds": [
+          "hcmCloud"
+        ],
+        "sourceMechanism": [
+          "extract"
+        ],
+        "targetKinds": [
+          "ftpServer"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "scheduleTrigger"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "source",
+          "description": "fetch the extract output into the staging area"
+        },
+        {
+          "kind": "stageFile",
+          "operation": "Read Entire File",
+          "label": "StageFile1"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target"
+        }
+      ],
+      "kbRefs": [
+        "adapter.hcm.operations",
+        "stagefile.operations",
+        "adapter.ftp.roles"
+      ],
+      "constraints": [
+        "The adapter needs a user-defined XML schema for the stage file action reading the extract."
+      ],
+      "patternNeeds": [
+        "extract definition",
+        "XML schema of the extract"
+      ]
+    },
+    {
+      "id": "event-driven-forward",
+      "name": "Business event received and forwarded to a target",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "event"
+        ],
+        "triggerSystemKinds": [
+          "erpCloud",
+          "scmCloud",
+          "hcmCloud"
+        ],
+        "sourceMechanism": [
+          null,
+          "businessEvent",
+          "unknown"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "eventTrigger",
+          "endpoint": "trigger"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target"
+        }
+      ],
+      "kbRefs": [
+        "adapter.erp.operations",
+        "adapter.erp.private",
+        "adapter.erp.scope"
+      ],
+      "constraints": [
+        "ERP business events (including SCM and Procurement events) are not supported on private endpoints.",
+        "Enabling Financials events needs the documented profile option; see the ERP adapter guide."
+      ],
+      "patternNeeds": [
+        "event name"
+      ]
+    },
+    {
+      "id": "rest-sync-proxy",
+      "name": "Synchronous API in front of a target service",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "rest",
+          "soap"
+        ],
+        "responseMode": [
+          "synchronous"
+        ],
+        "routing": false,
+        "fanOut": [
+          "none",
+          null
+        ],
+        "runMinutes": {
+          "max": 2
+        }
+      },
+      "blocks": [
+        {
+          "kind": "trigger",
+          "endpoint": "trigger"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target"
+        },
+        {
+          "kind": "map",
+          "label": "trigger"
+        },
+        {
+          "kind": "return"
+        }
+      ],
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.trigger-security",
+        "adapter.rest.limits",
+        "limits.flow-duration",
+        "errors.resubmit",
+        "design.sync-async"
+      ],
+      "constraints": [
+        "Synchronous flows cannot be resubmitted; the caller must retry.",
+        "Synchronous flows are limited to 5 minutes; model anything over about 2 minutes as asynchronous."
+      ],
+      "patternNeeds": []
+    },
+    {
+      "id": "rest-async-receive",
+      "name": "Asynchronous receiver that forwards to a target",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "rest",
+          "soap"
+        ],
+        "responseMode": [
+          "asynchronous",
+          "none"
+        ],
+        "routing": false,
+        "fanOut": [
+          "none",
+          null
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "trigger",
+          "endpoint": "trigger"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target"
+        }
+      ],
+      "kbRefs": [
+        "adapter.rest.roles",
+        "errors.resubmit",
+        "design.sync-vs-async",
+        "limits.concurrency"
+      ],
+      "constraints": [
+        "Only asynchronous faulted instances can be resubmitted, manually, up to ten times."
+      ],
+      "patternNeeds": []
+    },
+    {
+      "id": "sync-front-async-child",
+      "name": "Immediate synchronous answer, long work handed to an asynchronous child integration",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "rest",
+          "soap"
+        ],
+        "responseMode": [
+          "synchronous"
+        ],
+        "runMinutes": {
+          "min": 2
+        }
+      },
+      "blocks": [
+        {
+          "kind": "trigger",
+          "endpoint": "trigger"
+        },
+        {
+          "kind": "callLocalIntegration",
+          "label": "Integration1",
+          "description": "start the asynchronous child integration"
+        },
+        {
+          "kind": "return"
+        }
+      ],
+      "kbRefs": [
+        "design.sync-vs-async",
+        "design.sync-async",
+        "actions.call-integration",
+        "limits.flow-duration"
+      ],
+      "constraints": [
+        "The child must be an active asynchronous integration without callback (or a schedule integration); file references cannot be passed to it."
+      ],
+      "patternNeeds": [
+        "child integration definition"
+      ]
+    },
+    {
+      "id": "route-by-condition",
+      "name": "Route a message to different targets by condition",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "rest",
+          "soap",
+          "event"
+        ],
+        "routing": true
+      },
+      "blocks": [
+        {
+          "kind": "autoTrigger"
+        },
+        {
+          "kind": "switch",
+          "label": "Switch1",
+          "routes": "fromRequirements"
+        },
+        {
+          "kind": "return",
+          "onlyIf": {
+            "responseMode": [
+              "synchronous"
+            ]
+          }
+        }
+      ],
+      "kbRefs": [
+        "actions.switch",
+        "adapter.rest.roles"
+      ],
+      "constraints": [
+        "Routing expressions are written in the expression builder; an otherwise branch is always modelled."
+      ],
+      "patternNeeds": []
+    },
+    {
+      "id": "parallel-multi-target",
+      "name": "Deliver to several targets at the same time",
+      "authority": "design-heuristic",
+      "when": {
+        "trigger": [
+          "rest",
+          "soap",
+          "event",
+          "schedule"
+        ],
+        "fanOut": [
+          "parallel"
+        ],
+        "targetCount": {
+          "min": 2,
+          "max": 5
+        }
+      },
+      "blocks": [
+        {
+          "kind": "autoTrigger"
+        },
+        {
+          "kind": "parallel",
+          "label": "Parallel1",
+          "branchesPerTarget": [
+            {
+              "kind": "map",
+              "label": "target"
+            },
+            {
+              "kind": "invoke",
+              "endpoint": "target"
+            }
+          ]
+        }
+      ],
+      "kbRefs": [
+        "actions.parallel",
+        "actions.parallel.faults",
+        "limits.parallel"
+      ],
+      "constraints": [
+        "A parallel action allows at most five branches, no parallel inside loops, and no branch-specific fault handling (use a scope inside the branch or the global fault handler)."
+      ],
+      "patternNeeds": []
+    },
+    {
+      "id": "persist-then-process-intake",
+      "name": "Persist incoming requests first, process them later (resilient intake)",
+      "authority": "official-sample",
+      "when": {
+        "trigger": [
+          "rest",
+          "soap"
+        ],
+        "responseMode": [
+          "asynchronous",
+          "none"
+        ],
+        "duplicatePrevention": [
+          "required"
+        ],
+        "targetKinds": [
+          "database"
+        ]
+      },
+      "blocks": [
+        {
+          "kind": "trigger",
+          "endpoint": "trigger"
+        },
+        {
+          "kind": "map",
+          "label": "target"
+        },
+        {
+          "kind": "invoke",
+          "endpoint": "target",
+          "description": "persist the request and its status"
+        }
+      ],
+      "kbRefs": [
+        "sample.parking-lot",
+        "adapter.db.operations",
+        "design.sync-vs-async"
+      ],
+      "constraints": [
+        "Modelled after Oracle's archived 'parking lot' sample (persister, scheduled dispatcher, asynchronous processor); only the persister flow is generated.",
+        "The documentation read gives no duplicate-prevention feature; de-duplication keys are a design decision."
+      ],
+      "patternNeeds": [
+        "dispatcher integration",
+        "asynchronous processor integration",
+        "de-duplication key"
+      ]
+    }
+  ]
+}

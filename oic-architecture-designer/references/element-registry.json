@@ -1,0 +1,199 @@
+{
+  "$comment": "Data-driven mapping from OIC project.xml orchestration elements to workflow-model kinds. ONLY elements observed in real archives are listed; each carries its evidence. Anything else is emitted as kind 'unknown' with the raw tag preserved. To support a new construct, add an entry here after verifying it against a real .iar - no code change is needed for leaf actions and simple containers. 'documentedOnly' lists constructs verified in primary documentation whose XML representation in .iar files has NOT been observed: the extractor reports them as 'unknown' (never guessed) until an archive containing them is analysed; the designer and renderer already support them.",
+  "version": "1.0.0",
+  "elements": {
+    "receive": {
+      "kind": "trigger",
+      "ref": "application",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "reply": {
+      "kind": "return",
+      "ref": "application",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "invoke": {
+      "kind": "invoke",
+      "ref": "application",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "transformer": {
+      "kind": "map",
+      "ref": "processor",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "stageFile": {
+      "kind": "stageFile",
+      "ref": "processor",
+      "evidence": [
+        "private sample archive B"
+      ]
+    },
+    "activityStreamLogger": {
+      "kind": "logger",
+      "ref": "processor",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "for": {
+      "kind": "forEach",
+      "ref": "processor",
+      "body": true,
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "try": {
+      "kind": "scope",
+      "ref": "none",
+      "body": true,
+      "faultChildren": [
+        "catch"
+      ],
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    },
+    "integrationMetadata": {
+      "meta": true,
+      "ref": "processor",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    }
+  },
+  "faultElements": {
+    "catch": {
+      "ref": "processor",
+      "evidence": [
+        "private sample archive A",
+        "private sample archive B"
+      ]
+    }
+  },
+  "styleTags": {
+    "app driven orchestration": "appDrivenOrchestration"
+  },
+  "adapterFamilies": [
+    "rest",
+    "soap",
+    "ftp",
+    "database",
+    "fileBased",
+    "erpCloud",
+    "hcmCloud",
+    "scmCloud",
+    "cxCloud",
+    "messaging",
+    "storage",
+    "notification",
+    "email",
+    "ai",
+    "other"
+  ],
+  "mepMap": {
+    "push-sync": "sync"
+  },
+  "documentedOnly": {
+    "switch": {
+      "kind": "switch",
+      "kbRefs": [
+        "actions.switch"
+      ]
+    },
+    "while": {
+      "kind": "while",
+      "kbRefs": [
+        "actions.while",
+        "limits.loops"
+      ]
+    },
+    "parallel": {
+      "kind": "parallel",
+      "kbRefs": [
+        "actions.parallel",
+        "actions.parallel.faults",
+        "limits.parallel"
+      ]
+    },
+    "assign": {
+      "kind": "assign",
+      "kbRefs": [
+        "actions.assign"
+      ]
+    },
+    "wait": {
+      "kind": "wait",
+      "kbRefs": [
+        "actions.wait"
+      ]
+    },
+    "notification": {
+      "kind": "notification",
+      "kbRefs": [
+        "actions.notification",
+        "limits.notification"
+      ]
+    },
+    "throwNewFault": {
+      "kind": "throwNewFault",
+      "kbRefs": [
+        "actions.throw-new-fault"
+      ]
+    },
+    "rethrowFault": {
+      "kind": "rethrow",
+      "kbRefs": [
+        "actions.rethrow"
+      ]
+    },
+    "stop": {
+      "kind": "stop",
+      "kbRefs": [
+        "actions.end-actions"
+      ]
+    },
+    "callback": {
+      "kind": "callback",
+      "kbRefs": [
+        "actions.end-actions"
+      ]
+    },
+    "callIntegration": {
+      "kind": "callLocalIntegration",
+      "kbRefs": [
+        "actions.call-integration"
+      ]
+    },
+    "dataStitch": {
+      "kind": "dataStitch",
+      "kbRefs": [
+        "actions.data-stitch"
+      ]
+    },
+    "globalFaultHandler": {
+      "kind": "(integration.globalFaultHandler)",
+      "kbRefs": [
+        "actions.global-fault-handler",
+        "fault.global.content"
+      ]
+    }
+  }
+}

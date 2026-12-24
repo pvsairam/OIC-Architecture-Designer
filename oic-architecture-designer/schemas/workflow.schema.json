@@ -1,0 +1,751 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/oic-architecture-designer/workflow.schema.json",
+  "title": "OIC Gen3 Workflow Model",
+  "description": "Tool-neutral model of one Oracle Integration (Gen3) integration. Every value must come from an IAR, the user's requirements, or be marked as unknown. This schema deliberately has NO free-form property bags for connections, so credentials, wallet properties and secrets cannot be stored in a model.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "source",
+    "integration",
+    "connections",
+    "flow"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "integration": {
+      "$ref": "#/$defs/integration"
+    },
+    "connections": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/connection"
+      },
+      "uniqueItems": false
+    },
+    "flow": {
+      "$ref": "#/$defs/flow"
+    },
+    "links": {
+      "description": "Non-sequential relationships (async callbacks, event publish/subscribe, jumps). Sequential order is expressed by array order in 'nodes'; never duplicate it here.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/link"
+      }
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnostic"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.:-]*$",
+      "maxLength": 128
+    },
+    "provenance": {
+      "description": "Where a fact came from. Required on every node so nothing is invented.",
+      "type": "object",
+      "required": [
+        "origin"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "origin": {
+          "enum": [
+            "iar",
+            "requirements",
+            "user",
+            "template",
+            "unknown"
+          ]
+        },
+        "file": {
+          "type": "string",
+          "description": "Path inside the IAR, e.g. icspackage/project/<code>/PROJECT-INF/project.xml"
+        },
+        "ref": {
+          "type": "string",
+          "description": "Source identifier, e.g. orchestration id 'm2' or processor 'processor_56'"
+        },
+        "rawType": {
+          "type": "string",
+          "description": "Original source type string, preserved verbatim, e.g. 'stageFile'"
+        }
+      }
+    },
+    "label": {
+      "type": "object",
+      "required": [
+        "text",
+        "from"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "from": {
+          "enum": [
+            "userName",
+            "adapterName",
+            "endpointName",
+            "derived",
+            "kindDefault"
+          ],
+          "description": "userName = name typed by the developer (e.g. FTP1, Scope1, Logger1); adapterName = connection/endpoint display name; derived = computed per design contract rule L2; kindDefault = generic text for the kind."
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "iar",
+            "requirements",
+            "manual"
+          ]
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "oicVersion": {
+          "type": "string"
+        },
+        "extractedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "redactionApplied": {
+          "const": true,
+          "description": "Must be true: extractors must drop connection properties."
+        }
+      }
+    },
+    "integration": {
+      "type": "object",
+      "required": [
+        "name",
+        "style"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "description": "Integration code/identifier as in the IAR, unmodified."
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+(\\.[0-9]+)*$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "appDrivenOrchestration",
+            "scheduledOrchestration",
+            "basicRouting",
+            "fileTransfer",
+            "publishToOic",
+            "subscribeToOic",
+            "unknown"
+          ]
+        },
+        "messageExchangePattern": {
+          "enum": [
+            "sync",
+            "async",
+            "fireAndForget",
+            "unknown"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tracking": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "primary": {
+                "type": "boolean"
+              },
+              "expression": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "globalFaultHandler": {
+          "$ref": "#/$defs/faultHandler"
+        }
+      }
+    },
+    "connection": {
+      "description": "A connection used by the integration. Identity and role only; no connection properties exist in this model by design.",
+      "type": "object",
+      "required": [
+        "id",
+        "adapter",
+        "usage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "instanceCode": {
+          "type": "string",
+          "description": "Connection identifier as in the IAR (appinstances/<code>.xml). Not a secret."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Endpoint/trigger/invoke name given in the integration, e.g. 'OrderFileEndpoint'."
+        },
+        "adapter": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "Adapter type as found in the source (e.g. 'rest', 'ftp'); extensible, never guessed."
+            },
+            "family": {
+              "enum": [
+                "rest",
+                "soap",
+                "ftp",
+                "database",
+                "fileBased",
+                "erpCloud",
+                "hcmCloud",
+                "scmCloud",
+                "cxCloud",
+                "messaging",
+                "storage",
+                "notification",
+                "email",
+                "ai",
+                "other",
+                "unknown"
+              ]
+            }
+          }
+        },
+        "usage": {
+          "enum": [
+            "trigger",
+            "invoke",
+            "both"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "status": {
+          "enum": [
+            "extracted",
+            "proposed",
+            "unverified"
+          ],
+          "description": "extracted = read from an IAR; proposed = generated by the design tool from requirements; unverified = proposed but relies on facts not in the knowledge base."
+        },
+        "kbRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "description": "Knowledge-base entry ids supporting this node."
+        },
+        "access": {
+          "enum": [
+            "publicInternet",
+            "privateEndpoint",
+            "connectivityAgent",
+            "unknown"
+          ]
+        },
+        "support": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "documentation": {
+              "enum": [
+                "verified",
+                "partial",
+                "none"
+              ]
+            },
+            "archiveTypeObserved": {
+              "type": "boolean"
+            }
+          },
+          "description": "Evidence behind the adapter choice: documentation-verified capability vs. archive-verified extraction support."
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "required": [
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "$ref": "#/$defs/nodeList"
+        }
+      }
+    },
+    "nodeList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "kind",
+        "label",
+        "provenance"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "trigger",
+            "scheduleTrigger",
+            "eventTrigger",
+            "invoke",
+            "map",
+            "assign",
+            "stageFile",
+            "notification",
+            "logger",
+            "wait",
+            "callLocalIntegration",
+            "callProcess",
+            "dataStitch",
+            "function",
+            "raiseError",
+            "rethrow",
+            "throwNewFault",
+            "stop",
+            "return",
+            "callback",
+            "publish",
+            "integrationMetadata",
+            "forEach",
+            "while",
+            "scope",
+            "switch",
+            "parallel",
+            "unknown"
+          ]
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "connectionRef": {
+          "$ref": "#/$defs/id",
+          "description": "Required for trigger/invoke kinds that use a connection."
+        },
+        "operation": {
+          "type": "string",
+          "description": "Operation name only if stated in source (e.g. 'Read' for stageFile)."
+        },
+        "description": {
+          "type": "string"
+        },
+        "mapTarget": {
+          "type": "string",
+          "description": "For kind=map: the endpoint/variable the map produces, used for label rule L2."
+        },
+        "iterator": {
+          "type": "string",
+          "description": "For forEach: source expression text exactly as in source. Not interpreted."
+        },
+        "condition": {
+          "type": "string",
+          "description": "For while: expression text exactly as in source."
+        },
+        "nodes": {
+          "$ref": "#/$defs/nodeList",
+          "description": "Body of forEach, while, scope (the 'Main' lane)."
+        },
+        "branches": {
+          "type": "array",
+          "description": "For switch (conditional branches + optional otherwise) and parallel.",
+          "items": {
+            "$ref": "#/$defs/branch"
+          }
+        },
+        "faultHandlers": {
+          "type": "array",
+          "description": "For scope only.",
+          "items": {
+            "$ref": "#/$defs/faultHandler"
+          }
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        },
+        "x": {
+          "type": "object",
+          "description": "Extension data namespaced by tool. Must never hold credentials.",
+          "additionalProperties": true
+        },
+        "name": {
+          "type": "string",
+          "description": "Developer-given action name exactly as in source (e.g. FTP1, REST2, Scope1, ForEach1, Logger1). Shown in tooltip/guide; the on-canvas label follows design-contract rule L1-L3."
+        },
+        "status": {
+          "enum": [
+            "extracted",
+            "proposed",
+            "unverified"
+          ],
+          "description": "extracted = read from an IAR; proposed = generated by the design tool from requirements; unverified = proposed but relies on facts not in the knowledge base."
+        },
+        "kbRefs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]*$"
+          },
+          "description": "Knowledge-base entry ids supporting this node."
+        },
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "description": "Open items that must be resolved before building this node."
+        }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "trigger",
+                  "scheduleTrigger",
+                  "eventTrigger",
+                  "invoke"
+                ]
+              }
+            }
+          },
+          "then": {
+            "if": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "trigger",
+                    "invoke"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "connectionRef"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "forEach",
+                  "while",
+                  "scope"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "nodes"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "enum": [
+                  "switch",
+                  "parallel"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "branches"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "unknown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "provenance": {
+                "required": [
+                  "origin",
+                  "rawType"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "kind": {
+                  "const": "scope"
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "faultHandlers"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "forEach",
+                    "while",
+                    "scope"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "nodes"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "not": {
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "switch",
+                    "parallel"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "branches"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "branch": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "$ref": "#/$defs/label"
+        },
+        "condition": {
+          "type": "string"
+        },
+        "isOtherwise": {
+          "type": "boolean"
+        },
+        "nodes": {
+          "$ref": "#/$defs/nodeList"
+        }
+      }
+    },
+    "faultHandler": {
+      "type": "object",
+      "required": [
+        "id",
+        "match",
+        "nodes"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "match": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "type": {
+              "enum": [
+                "catchAll",
+                "namedFault",
+                "unspecified"
+              ],
+              "description": "'unspecified' = the source has a catch with no fault type recorded. Never guess a fault name."
+            },
+            "faultName": {
+              "type": "string",
+              "description": "Required when type=namedFault, e.g. 'APIInvocationError'."
+            }
+          },
+          "if": {
+            "properties": {
+              "type": {
+                "const": "namedFault"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "faultName"
+            ]
+          }
+        },
+        "nodes": {
+          "$ref": "#/$defs/nodeList"
+        },
+        "provenance": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "link": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "asyncCallback",
+            "eventPublish",
+            "eventSubscribe",
+            "localCall",
+            "jump",
+            "dataDependency"
+          ]
+        },
+        "label": {
+          "type": "string"
+        }
+      }
+    },
+    "diagnostic": {
+      "type": "object",
+      "required": [
+        "level",
+        "message"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "nodeRef": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    }
+  }
+}

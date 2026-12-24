@@ -1,0 +1,422 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "actions",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "actions.palette",
+      "tags": [
+        "palette"
+      ],
+      "statement": "The canvas offers actions grouped as Actions (assign, map, stage file, logger, notification, wait, data stitch and others), Logic (for each, parallel, scope, switch, while), Call (integration, publish event, OCI function, process and others), End (callback, fault return, return, stop) and Error Handling (re-throw fault, throw new fault).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.foreach",
+      "tags": [
+        "forEach"
+      ],
+      "statement": "For each loops over a user-selected repeating element; the element must be repetitive with non-repetitive parents and a scalar type, unqualified repeating elements are not allowed, and for a list inside a list the parent for-each comes first.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/loop-over-repeating-elements-each-action.html",
+        "title": "Loop Over Repeating Elements with a For-Each Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.foreach.parallel",
+      "tags": [
+        "forEach",
+        "parallel",
+        "scheduled"
+      ],
+      "statement": "'Process items in parallel' is offered only for for-each actions in schedule integrations; it runs iterations in parallel (the page also states a degree of parallelism of 1 to avoid concurrency issues when a variable declared outside the loop is updated inside it). Assign actions using schedule parameters can become invalid when parallel processing is switched on.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/loop-over-repeating-elements-each-action.html",
+        "title": "Loop Over Repeating Elements with a For-Each Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "The page wording on the degree of parallelism is terse; confirm behaviour in a test instance."
+      ]
+    },
+    {
+      "id": "actions.foreach.retry",
+      "tags": [
+        "forEach",
+        "retry",
+        "scheduled"
+      ],
+      "statement": "'Enable Retry' on a for-each is available only in schedule integrations; when selected, a branch error is retried up to three times, otherwise the error appears in the activity stream.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/loop-over-repeating-elements-each-action.html",
+        "title": "Loop Over Repeating Elements with a For-Each Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.foreach.stop",
+      "tags": [
+        "forEach",
+        "stop"
+      ],
+      "statement": "A Stop action inside a for-each terminates the whole integration when the for-each is first processed.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/loop-over-repeating-elements-each-action.html",
+        "title": "Loop Over Repeating Elements with a For-Each Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.scope",
+      "tags": [
+        "scope"
+      ],
+      "statement": "A scope groups child actions and invokes that can have their own fault handlers; elements defined in the parent are locally visible inside the scope, and scopes can be nested without a stated nesting limit.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/manage-group-actions-scope-action.html",
+        "title": "Manage a Group of Actions and Fault Handlers with a Scope Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fault.scope.handlers",
+      "tags": [
+        "fault",
+        "scope"
+      ],
+      "statement": "Each scope has a Default Handler; named fault handlers are added automatically for faults the invokes inside can throw (for example APIInvocationError for a REST invoke). Named faults are identified by qname, so invokes sharing a qname can be served by the same handler.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/manage-group-actions-scope-action.html",
+        "title": "Manage a Group of Actions and Fault Handlers with a Scope Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fault.scope.catch-all",
+      "tags": [
+        "fault",
+        "scope"
+      ],
+      "statement": "The scope page says a catch-all block is defined through the raise-error (re-throw) action in the fault handler section and runs when an invoke throws a fault with no specific catch; the Re-throw Fault page likewise calls the re-throw 'a catch all block'. Ordering between named handlers and the catch-all is not stated.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/manage-group-actions-scope-action.html",
+        "title": "Manage a Group of Actions and Fault Handlers with a Scope Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Two pages describe the catch-all with different emphasis; precedence rules are not documented in the pages read."
+      ]
+    },
+    {
+      "id": "fault.scope.agent",
+      "tags": [
+        "fault",
+        "agent"
+      ],
+      "statement": "For connectivity-agent-based invokes named fault handlers are not processed; all fault handling must be done in the default fault handler.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/manage-group-actions-scope-action.html",
+        "title": "Manage a Group of Actions and Fault Handlers with a Scope Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fault.scope.outcome",
+      "tags": [
+        "fault",
+        "scope"
+      ],
+      "statement": "If the scope fails but its fault handler succeeds, processing continues after the scope; if both fail, both show as failed. A scope that succeeds does not run its fault handler.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/manage-group-actions-scope-action.html",
+        "title": "Manage a Group of Actions and Fault Handlers with a Scope Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Continuation after a handler that re-throws or throws a new fault is not stated; Re-throw Fault is documented to terminate the flow."
+      ]
+    },
+    {
+      "id": "actions.rethrow",
+      "tags": [
+        "fault",
+        "recovery"
+      ],
+      "statement": "Re-throw Fault can only be placed in a scope's fault handler section; it sends the failed message to the error hospital (through the global fault handler first, if one is defined) and the integration flow is terminated.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/catch-faults-re-throw-fault-action.html",
+        "title": "Catch Faults with a Re-throw Fault Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.throw-new-fault",
+      "tags": [
+        "fault"
+      ],
+      "statement": "Throw New Fault raises a fault with a mandatory Code, optional Reason and Details, and an optional Skip Condition that prevents the throw; nothing can follow it in its block.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/throw-errors-throw-new-fault-action.html",
+        "title": "Throw Faults with a Throw New Fault Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.global-fault-handler",
+      "tags": [
+        "fault",
+        "global"
+      ],
+      "statement": "Global fault handling directs business faults back to the caller or applies business logic before faults reach the error handling framework; it requires an invoke connection, applies to synchronous, asynchronous and scheduled integrations, and is opened with the 'View Global Fault Handler' canvas icon.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/add-global-faults-orchestrated-integrations.html",
+        "title": "Add Global Fault Handling to Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fault.global.content",
+      "tags": [
+        "fault",
+        "global"
+      ],
+      "statement": "The global fault handler starts with a Re-throw Fault action that does not respond to the trigger; Switch, Stop and other actions can be added. The $GlobalFaultObject exposes fault, errorCode, reason and details, and the integration-only functions getFaultAsString, getFaultAsXML, getFaultName, getFaultedActionName, getFlowId and lookupValue are available.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/add-global-faults-orchestrated-integrations.html",
+        "title": "Add Global Fault Handling to Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fault.global.runtime",
+      "tags": [
+        "fault",
+        "global"
+      ],
+      "statement": "Global fault handling runs only if the flow fails; if the global handler handles the error (for example by ending in Stop) the instance shows as Succeeded and nothing is sent to the error handling framework.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/add-global-faults-orchestrated-integrations.html",
+        "title": "Add Global Fault Handling to Integrations",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.end-actions",
+      "tags": [
+        "end",
+        "sync"
+      ],
+      "statement": "Stop terminates the integration with no response to the trigger; Return gives an immediate response; Callback ends the process and tells the trigger the integration is not continuing; Fault Return is valid only if the trigger defines at least one fault.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.switch",
+      "tags": [
+        "switch"
+      ],
+      "statement": "Switch routes through one or more branches ('routes') with routing expressions plus an 'otherwise' branch taken when none resolves to true; functions and lookups can be used in routes. Branch routes cannot be cut and pasted individually.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "No dedicated Switch page was reached; branch and nesting limits are not stated."
+      ]
+    },
+    {
+      "id": "actions.while",
+      "tags": [
+        "while"
+      ],
+      "statement": "While repeats while a condition built in the expression builder is true.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "No dedicated While page was reached; see the loop-iteration limit in the service limits entries."
+      ]
+    },
+    {
+      "id": "actions.parallel",
+      "tags": [
+        "parallel"
+      ],
+      "statement": "A Parallel action runs up to five branches at the same time and merges them at their end; it works in synchronous and asynchronous integrations, cannot be nested in another parallel, for-each, while or stage-file chunking, and allows only map, scope, switch, logger, JavaScript, B2B and notification actions and invokes inside branches.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-tasks-parallel-parallel-action.html",
+        "title": "Process Tasks in Parallel with a Parallel Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.parallel.faults",
+      "tags": [
+        "parallel",
+        "fault",
+        "retry"
+      ],
+      "statement": "Branches have no independent fault handling (use a scope inside the branch or the global fault handler) and no branch-specific timeouts; 'Enable Retry' retries the parallel action on a branch error, and the main flow waits until all branches finish.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/process-tasks-parallel-parallel-action.html",
+        "title": "Process Tasks in Parallel with a Parallel Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.assign",
+      "tags": [
+        "assign"
+      ],
+      "statement": "Assign sets variables and values using the expression builder; schedule parameters are updated through Assign actions.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "No dedicated Assign page was reached."
+      ]
+    },
+    {
+      "id": "actions.wait",
+      "tags": [
+        "wait"
+      ],
+      "statement": "Wait delays execution in schedule, asynchronous, synchronous and fire-and-forget integrations; literal values are seconds with no upper limit, but the wait cannot exceed the integration's total running time, and the value can be an integration property that is changed after activation without reactivating.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/delay-integration-execution-specified-time-period-wait-action.html",
+        "title": "Delay Integration Execution for a Specified Time Period with a Wait Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched"
+    },
+    {
+      "id": "actions.logger",
+      "tags": [
+        "logger",
+        "observability"
+      ],
+      "statement": "Logger writes static or variable-populated text to the activity stream and logs.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "actions.notification",
+      "tags": [
+        "notification"
+      ],
+      "statement": "Notification sends an email with To, From (an approved sender set under Settings > Notifications, otherwise a default no-reply address), Subject, Body, parameters referenced as {name}, and attachments; it is asynchronous and a send failure is not reported on the instance.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/send-notification-emails-during-stages-integration-notification-action.html",
+        "title": "Send Notification Emails During Stages of the Integration with a Notification Action",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Size limit is stated as 1 MB total on this page but as a 500 KB body / 2 MB total limit on the service limits page; treat the stricter figure as the design limit."
+      ]
+    },
+    {
+      "id": "actions.call-integration",
+      "tags": [
+        "call"
+      ],
+      "statement": "The Integration action invokes a co-located active child integration (synchronous, asynchronous without callback, or scheduled); parent and child each get an instance, file references cannot be passed, and a REST-triggered child must accept JSON only. Asynchronous-with-callback integrations are not selectable.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/invoke-co-located-integration-from-parent-integration-oic.html",
+        "title": "Invoke a Child Integration with a Parent Integration",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Propagation of a child fault to the parent's fault handlers is not stated."
+      ]
+    },
+    {
+      "id": "actions.data-stitch",
+      "tags": [
+        "dataStitch"
+      ],
+      "statement": "Data Stitch incrementally builds a message payload from one or more existing payloads with an editor for assigning values.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/integrations-user/define-inbound-triggers-outbound-invokes.html",
+        "title": "Define Inbound Triggers, Outbound Invokes, and Actions",
+        "retrieved": "2026-12-24",
+        "docRelease": "G36915-62, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "No dedicated Data Stitch page was reached."
+      ]
+    }
+  ],
+  "gaps": [
+    "Dedicated Oracle pages for Switch, While, Assign, Logger and Data Stitch (options, limits, nesting) were not reached; only the action list entries are verified.",
+    "Precedence between named fault handlers and the catch-all inside one scope.",
+    "What happens after a fault handler that re-throws or throws a new fault completes, other than termination via Re-throw Fault.",
+    "Fault propagation from for-each iterations or parallel branches into scope handlers, and from child to parent integrations.",
+    "The full fault object definition and the error hospital page."
+  ]
+}

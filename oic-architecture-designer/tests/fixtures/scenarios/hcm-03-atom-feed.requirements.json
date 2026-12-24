@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Hire notifications",
+  "goal": "Poll the HCM new-hire Atom feed every 10 minutes and send each entry to the identity management REST API.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "every 10 minutes"
+  },
+  "sources": [
+    {
+      "system": "Fusion HCM",
+      "kind": "hcmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "atomFeed"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Identity API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    }
+  ],
+  "processing": {
+    "iteration": "perRecord",
+    "ordering": "notRequired",
+    "idempotency": "required",
+    "duplicatePrevention": "required",
+    "pagination": "notRequired"
+  },
+  "volume": {
+    "recordsPerRun": 200
+  },
+  "errorHandling": {
+    "onRecordFailure": "skipAndContinue",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "restricted"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Sales order distribution",
+  "goal": "Receive a sales order asynchronously and deliver it at the same time to the warehouse, transport and customer-notification APIs.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "WMS API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "TMS API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    },
+    {
+      "system": "Customer Notification API",
+      "kind": "restApi",
+      "dataFormat": "json",
+      "auth": "oauth client credentials",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      }
+    }
+  ],
+  "processing": {
+    "iteration": "none",
+    "fanOut": "parallel"
+  },
+  "volume": {},
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "responseMode": "asynchronous"
+}

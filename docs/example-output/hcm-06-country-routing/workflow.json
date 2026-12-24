@@ -1,0 +1,344 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "requirements",
+    "redactionApplied": true,
+    "oicVersion": "26.01"
+  },
+  "integration": {
+    "name": "Employee change routing",
+    "description": "Receive employee changes from the portal and route them by country: US to Oracle HCM, UK to the UK payroll API, others to a review queue API.",
+    "style": "appDrivenOrchestration",
+    "messageExchangePattern": "sync"
+  },
+  "connections": [
+    {
+      "id": "c_trigger",
+      "displayName": "REST trigger",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "trigger",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "trigger"
+      },
+      "access": "unknown",
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.trigger-security",
+        "adapter.rest.limits",
+        "adapter.rest.restrictions"
+      ]
+    },
+    {
+      "id": "c_target",
+      "displayName": "Fusion HCM",
+      "adapter": {
+        "type": "oracle-hcm-cloud",
+        "family": "hcmCloud"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.hcm.operations",
+        "adapter.hcm.security",
+        "adapter.hcm.restrictions"
+      ]
+    },
+    {
+      "id": "c_target2",
+      "displayName": "UK Payroll API",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target2"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.invoke-security",
+        "adapter.rest.payloads",
+        "adapter.rest.private",
+        "adapter.rest.retry-504"
+      ]
+    },
+    {
+      "id": "c_target3",
+      "displayName": "Review Queue API",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target3"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.invoke-security",
+        "adapter.rest.payloads",
+        "adapter.rest.private",
+        "adapter.rest.retry-504"
+      ]
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "trigger",
+        "provenance": {
+          "origin": "template",
+          "ref": "route-by-condition"
+        },
+        "status": "proposed",
+        "needs": [
+          "select operation / endpoint configuration"
+        ],
+        "connectionRef": "c_trigger",
+        "label": {
+          "text": "REST trigger",
+          "from": "endpointName"
+        },
+        "kbRefs": [
+          "adapter.rest.roles",
+          "adapter.rest.trigger-security",
+          "adapter.rest.limits",
+          "adapter.rest.restrictions"
+        ]
+      },
+      {
+        "id": "n2",
+        "kind": "switch",
+        "provenance": {
+          "origin": "template",
+          "ref": "route-by-condition"
+        },
+        "status": "proposed",
+        "needs": [
+          "routing expressions and the behaviour of the Otherwise branch"
+        ],
+        "label": {
+          "text": "Switch1",
+          "from": "kindDefault"
+        },
+        "name": "Switch1",
+        "kbRefs": [
+          "actions.switch"
+        ],
+        "branches": [
+          {
+            "id": "b3",
+            "label": {
+              "text": "Route 1",
+              "from": "kindDefault"
+            },
+            "condition": "country = US",
+            "nodes": [
+              {
+                "id": "n4",
+                "kind": "map",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "route-by-condition"
+                },
+                "status": "proposed",
+                "needs": [
+                  "source-to-target mapping (see mapping specification)"
+                ],
+                "label": {
+                  "text": "Fusion HCM",
+                  "from": "derived"
+                },
+                "mapTarget": "Fusion HCM"
+              },
+              {
+                "id": "n5",
+                "kind": "invoke",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "route-by-condition"
+                },
+                "status": "proposed",
+                "needs": [
+                  "select operation / endpoint configuration"
+                ],
+                "connectionRef": "c_target",
+                "label": {
+                  "text": "Fusion HCM",
+                  "from": "endpointName"
+                },
+                "kbRefs": [
+                  "adapter.hcm.operations",
+                  "adapter.hcm.security",
+                  "adapter.hcm.restrictions"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b6",
+            "label": {
+              "text": "Route 2",
+              "from": "kindDefault"
+            },
+            "condition": "country = UK",
+            "nodes": [
+              {
+                "id": "n7",
+                "kind": "map",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "route-by-condition"
+                },
+                "status": "proposed",
+                "needs": [
+                  "source-to-target mapping (see mapping specification)"
+                ],
+                "label": {
+                  "text": "UK Payroll API",
+                  "from": "derived"
+                },
+                "mapTarget": "UK Payroll API"
+              },
+              {
+                "id": "n8",
+                "kind": "invoke",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "route-by-condition"
+                },
+                "status": "proposed",
+                "needs": [
+                  "select operation / endpoint configuration"
+                ],
+                "connectionRef": "c_target2",
+                "label": {
+                  "text": "UK Payroll API",
+                  "from": "endpointName"
+                },
+                "kbRefs": [
+                  "adapter.rest.roles",
+                  "adapter.rest.invoke-security",
+                  "adapter.rest.payloads",
+                  "adapter.rest.private",
+                  "adapter.rest.retry-504"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "b9",
+            "label": {
+              "text": "Otherwise",
+              "from": "kindDefault"
+            },
+            "isOtherwise": true,
+            "nodes": [
+              {
+                "id": "n10",
+                "kind": "map",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "route-by-condition"
+                },
+                "status": "proposed",
+                "needs": [
+                  "source-to-target mapping (see mapping specification)"
+                ],
+                "label": {
+                  "text": "Review Queue API",
+                  "from": "derived"
+                },
+                "mapTarget": "Review Queue API"
+              },
+              {
+                "id": "n11",
+                "kind": "invoke",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "route-by-condition"
+                },
+                "status": "proposed",
+                "needs": [
+                  "select operation / endpoint configuration"
+                ],
+                "connectionRef": "c_target3",
+                "label": {
+                  "text": "Review Queue API",
+                  "from": "endpointName"
+                },
+                "kbRefs": [
+                  "adapter.rest.roles",
+                  "adapter.rest.invoke-security",
+                  "adapter.rest.payloads",
+                  "adapter.rest.private",
+                  "adapter.rest.retry-504"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n12",
+        "kind": "return",
+        "provenance": {
+          "origin": "template",
+          "ref": "route-by-condition"
+        },
+        "status": "proposed",
+        "needs": [
+          "response mapping to the trigger"
+        ],
+        "label": {
+          "text": "Return",
+          "from": "kindDefault"
+        }
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "level": "info",
+      "message": "Proposed design from pattern 'route-by-condition' (authority: design-heuristic). Not validated against an Oracle Integration instance."
+    },
+    {
+      "level": "info",
+      "message": "adapter for target 'Fusion HCM' is documentation-verified, but its archive type id was never observed in a real .iar: extraction of existing archives using it is unconfirmed.",
+      "nodeRef": "c_target"
+    }
+  ]
+}

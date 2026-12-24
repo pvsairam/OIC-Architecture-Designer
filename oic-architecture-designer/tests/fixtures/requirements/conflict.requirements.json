@@ -1,0 +1,6 @@
+{
+  "schemaVersion": "1.0.0", "name": "Conflicting", "goal": "Synchronous API that expects failed calls to be resubmitted from the error list.",
+  "trigger": {"type": "rest"}, "responseMode": "synchronous",
+  "targets": [{"system": "Order Service", "kind": "restApi", "dataFormat": "json", "auth": "basic", "reachable": "public"}],
+  "errorHandling": {"recovery": "resubmitFailedInstances", "onRecordFailure": "abortRun", "notify": false}, "security": {"dataClassification": "internal"}
+}

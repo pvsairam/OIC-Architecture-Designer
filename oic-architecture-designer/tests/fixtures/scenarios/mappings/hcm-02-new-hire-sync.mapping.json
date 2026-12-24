@@ -1,0 +1,129 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogs": {
+    "req": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "worker_request.json",
+        "sha256": "6e8df465924659230edbf50e10537a92c9a221259b180de0d3322a10c207e1bc"
+      },
+      "fields": [
+        {
+          "path": "/department",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/firstName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/hireDate",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/lastName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    },
+    "tgt": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "worker_target.json",
+        "sha256": "a268a5a338f10266ab99676711a7f7f8ab99504dc7f6f16c0351695226a474eb"
+      },
+      "fields": [
+        {
+          "path": "/DepartmentName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/FirstName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/LastName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/StartDate",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "id": "m1",
+      "source": {
+        "catalog": "req",
+        "path": "/firstName"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/FirstName"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m2",
+      "source": {
+        "catalog": "req",
+        "path": "/lastName"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/LastName"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m3",
+      "source": {
+        "catalog": "req",
+        "path": "/hireDate"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/StartDate"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m4",
+      "source": {
+        "catalog": "req",
+        "path": "/department"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/DepartmentName"
+      },
+      "rule": "lookup"
+    }
+  ]
+}

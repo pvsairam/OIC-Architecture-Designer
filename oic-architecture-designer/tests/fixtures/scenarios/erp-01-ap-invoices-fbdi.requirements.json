@@ -1,0 +1,56 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "AP invoice load",
+  "goal": "Load the nightly supplier invoice file from SFTP into Oracle Payables with file-based import.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "daily 01:00 UTC"
+  },
+  "sources": [
+    {
+      "system": "Partner SFTP",
+      "kind": "ftpServer",
+      "dataFormat": "csv",
+      "auth": "ssh key",
+      "reachable": "public",
+      "metadata": {
+        "provided": true,
+        "kind": "csvHeader",
+        "file": "ap_invoice_header.csv"
+      },
+      "protocol": "sftp"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": true,
+        "kind": "csvHeader",
+        "file": "ap_invoice_header.csv"
+      },
+      "mechanism": "fbdi"
+    }
+  ],
+  "processing": {
+    "iteration": "batch"
+  },
+  "volume": {
+    "recordsPerRun": 50000,
+    "maxFileSizeMB": 40
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "failFast"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

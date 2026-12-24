@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Receipts from on-premises database",
+  "goal": "Read new receipts from an on-premises Oracle database every 15 minutes and create each in Oracle Receivables.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "every 15 minutes"
+  },
+  "sources": [
+    {
+      "system": "Legacy Billing DB",
+      "kind": "database",
+      "dataFormat": "json",
+      "auth": "database wallet",
+      "reachable": "private",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "connectivity": "connectivityAgent"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "perRecord",
+    "ordering": "notRequired",
+    "idempotency": "required",
+    "duplicatePrevention": "required",
+    "pagination": "notRequired"
+  },
+  "volume": {
+    "recordsPerRun": 500
+  },
+  "errorHandling": {
+    "onRecordFailure": "skipAndContinue",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

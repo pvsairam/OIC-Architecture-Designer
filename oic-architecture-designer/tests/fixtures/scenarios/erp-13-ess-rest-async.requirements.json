@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Inventory valuation job API",
+  "goal": "Expose an asynchronous API that starts the Oracle ERP inventory valuation scheduled process, waits until it ends, and records the log. No data file is involved.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "ess"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "expectedRunMinutes": 30
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "responseMode": "asynchronous"
+}

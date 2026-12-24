@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Order intake with persistence",
+  "goal": "Accept orders asynchronously, store each request with its status in a database first, and avoid processing duplicates.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Intake Database",
+      "kind": "database",
+      "dataFormat": "json",
+      "auth": "database wallet",
+      "reachable": "private",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "connectivity": "privateEndpoint"
+    }
+  ],
+  "processing": {
+    "iteration": "none",
+    "duplicatePrevention": "required"
+  },
+  "volume": {},
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "responseMode": "asynchronous"
+}

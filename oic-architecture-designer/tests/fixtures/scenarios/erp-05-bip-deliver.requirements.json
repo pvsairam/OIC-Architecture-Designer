@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Payables register delivery",
+  "goal": "When the ERP export finishes, fetch the output and write it to the finance SFTP folder.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "event",
+    "systemKind": "erpCloud",
+    "system": "Fusion ERP",
+    "eventName": "ERP Integration Inbound"
+  },
+  "sources": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "bip"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Finance SFTP",
+      "kind": "ftpServer",
+      "dataFormat": "csv",
+      "auth": "ssh key",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "protocol": "sftp"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "maxFileSizeMB": 30
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

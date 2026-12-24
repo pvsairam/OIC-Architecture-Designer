@@ -1,0 +1,268 @@
+{
+  "erp-01-ap-invoices-fbdi": {
+    "status": "designed",
+    "pattern": "file-to-erp-fbdi",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "map",
+      "invoke"
+    ]
+  },
+  "erp-02-supplier-rest-sync": {
+    "status": "designed",
+    "pattern": "rest-sync-proxy",
+    "kinds": [
+      "trigger",
+      "map",
+      "invoke",
+      "map",
+      "return"
+    ]
+  },
+  "erp-03-gl-journals-large": {
+    "status": "designed",
+    "pattern": "file-to-erp-fbdi",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "map",
+      "invoke"
+    ]
+  },
+  "erp-04-bip-extract": {
+    "status": "designed",
+    "pattern": "erp-bip-export-submit",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke"
+    ]
+  },
+  "erp-05-bip-deliver": {
+    "status": "designed",
+    "pattern": "erp-export-deliver",
+    "kinds": [
+      "eventTrigger",
+      "invoke",
+      "map",
+      "invoke"
+    ]
+  },
+  "erp-06-ess-chain": {
+    "status": "designed",
+    "pattern": "erp-ess-job-chain",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "invoke",
+      "while",
+      "invoke"
+    ]
+  },
+  "erp-07-po-event": {
+    "status": "designed",
+    "pattern": "event-driven-forward",
+    "kinds": [
+      "eventTrigger",
+      "map",
+      "invoke"
+    ]
+  },
+  "erp-08-invoice-pull-paginated": {
+    "status": "designed",
+    "pattern": "paginated-api-pull",
+    "kinds": [
+      "scheduleTrigger",
+      "assign",
+      "while"
+    ]
+  },
+  "erp-09-db-to-erp-agent": {
+    "status": "designed",
+    "pattern": "scheduled-api-sync",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "scope"
+    ]
+  },
+  "erp-10-sync-long": {
+    "status": "blocked",
+    "blocking": [
+      "sync.duration"
+    ]
+  },
+  "erp-12-rates-file": {
+    "status": "designed",
+    "pattern": "file-to-api-per-record",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "stageFile",
+      "scope"
+    ]
+  },
+  "erp-13-ess-rest-async": {
+    "status": "designed",
+    "pattern": "erp-ess-job-chain",
+    "kinds": [
+      "trigger",
+      "invoke",
+      "while",
+      "invoke"
+    ]
+  },
+  "erp-11-sync-front-async": {
+    "status": "designed",
+    "pattern": "sync-front-async-child",
+    "kinds": [
+      "trigger",
+      "callLocalIntegration",
+      "return"
+    ],
+    "review_warn": true
+  },
+  "hcm-01-workers-hdl": {
+    "status": "designed",
+    "pattern": "file-to-hcm-hdl",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "map",
+      "invoke"
+    ]
+  },
+  "hcm-02-new-hire-sync": {
+    "status": "designed",
+    "pattern": "rest-sync-proxy",
+    "kinds": [
+      "trigger",
+      "map",
+      "invoke",
+      "map",
+      "return"
+    ]
+  },
+  "hcm-03-atom-feed": {
+    "status": "designed",
+    "pattern": "hcm-atom-feed-to-api",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "scope"
+    ]
+  },
+  "hcm-04-extract-sftp": {
+    "status": "designed",
+    "pattern": "hcm-extract-to-sftp",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "stageFile",
+      "map",
+      "invoke"
+    ]
+  },
+  "hcm-05-absence-async": {
+    "status": "designed",
+    "pattern": "rest-async-receive",
+    "kinds": [
+      "trigger",
+      "map",
+      "invoke"
+    ]
+  },
+  "hcm-06-country-routing": {
+    "status": "designed",
+    "pattern": "route-by-condition",
+    "kinds": [
+      "trigger",
+      "switch"
+    ]
+  },
+  "scm-01-item-bulk-fbdi": {
+    "status": "designed",
+    "pattern": "file-to-erp-fbdi",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "map",
+      "invoke"
+    ]
+  },
+  "scm-02-onhand-sync": {
+    "status": "designed",
+    "pattern": "rest-sync-proxy",
+    "kinds": [
+      "trigger",
+      "map",
+      "invoke",
+      "map",
+      "return"
+    ]
+  },
+  "scm-03-so-fanout": {
+    "status": "designed",
+    "pattern": "parallel-multi-target",
+    "kinds": [
+      "trigger",
+      "parallel"
+    ]
+  },
+  "scm-04-shipment-soap": {
+    "status": "designed",
+    "pattern": "rest-sync-proxy",
+    "kinds": [
+      "trigger",
+      "map",
+      "invoke",
+      "map",
+      "return"
+    ]
+  },
+  "scm-05-asn-large-file": {
+    "status": "designed",
+    "pattern": "file-to-api-segments",
+    "kinds": [
+      "scheduleTrigger",
+      "invoke",
+      "stageFile",
+      "scope"
+    ]
+  },
+  "scm-06-resilient-intake": {
+    "status": "designed",
+    "pattern": "persist-then-process-intake",
+    "kinds": [
+      "trigger",
+      "map",
+      "invoke"
+    ]
+  },
+  "scm-07-private-event": {
+    "status": "blocked",
+    "blocking": [
+      "trigger.private-events"
+    ]
+  },
+  "neg-01-incomplete": {
+    "status": "blocked",
+    "blocking": [
+      "trigger.type",
+      "target.0.kind",
+      "source.0.mechanism"
+    ]
+  },
+  "neg-02-too-many-branches": {
+    "status": "blocked",
+    "blocking": [
+      "fanout.branches"
+    ]
+  },
+  "neg-03-huge-ftp-file": {
+    "status": "blocked",
+    "blocking": [
+      "volume.file.too-large"
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogs": {
+    "src": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "invoice_page.json",
+        "sha256": "c017253e8f8d01fe701cb97b8076a5dac48d15c87a55edd636e7e63d1859a2fc"
+      },
+      "fields": [
+        {
+          "path": "/hasMore",
+          "type": "boolean",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/items",
+          "type": "array",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/items/InvoiceAmount",
+          "type": "number",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/items/InvoiceId",
+          "type": "integer",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/items/InvoiceNumber",
+          "type": "string",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/items/Supplier",
+          "type": "string",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/limit",
+          "type": "integer",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/offset",
+          "type": "integer",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    },
+    "tgt": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "warehouse_invoice.json",
+        "sha256": "63c7dfe531046b3bed0bb880c3e20cc1d2e1e562cf559c77bfd4e7ddbf1623ed"
+      },
+      "fields": [
+        {
+          "path": "/amount",
+          "type": "number",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/number",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/supplierName",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "id": "m1",
+      "source": {
+        "catalog": "src",
+        "path": "/items/InvoiceNumber"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/number"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m2",
+      "source": {
+        "catalog": "src",
+        "path": "/items/InvoiceAmount"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/amount"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m3",
+      "source": {
+        "catalog": "src",
+        "path": "/items/Supplier"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/supplierName"
+      },
+      "rule": "direct"
+    }
+  ]
+}

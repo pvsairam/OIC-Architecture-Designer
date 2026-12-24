@@ -1,0 +1,150 @@
+{
+  "schemaVersion": "1.0.0",
+  "topic": "fusion",
+  "product": "Oracle Integration 3",
+  "entries": [
+    {
+      "id": "fusion.fbdi.invoke",
+      "tags": [
+        "fbdi",
+        "erp"
+      ],
+      "statement": "FBDI is invoked from the ERP adapter with 'Import Bulk Data into Oracle ERP Cloud': the input is a ZIP containing a CSV data file and a manifest/properties file with the job name and parameters; completion is reported by an ERP business event handled by a separate callback integration (or 'Enable Callback' on the Response page for new integrations).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/invoke-file-based-data-import-fbdi-job.html",
+        "title": "Invoke a File-Based Data Import (FBDI) Job",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "No FBDI file-size limit is stated on this page."
+      ]
+    },
+    {
+      "id": "fusion.fbdi.callback",
+      "tags": [
+        "fbdi",
+        "erp"
+      ],
+      "statement": "Several callback integrations for one FBDI job use a trigger that receives ERP business events (event 'ERP Integration Inbound') and filter on the document name in the payload.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/differentmultiple-callbacks-same-fbdi-job.html",
+        "title": "Use Multiple Callback Integrations for the Same FBDI Job",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fusion.ess.non-fbdi",
+      "tags": [
+        "ess",
+        "erp"
+      ],
+      "statement": "Non-FBDI ESS jobs follow four calls: upload the data file to UCM (ERPIntegrationService uploadFileToUCM or GenericSoapPort), submitEssJobRequest, repeated getEssJobStatus until final, and downloadEssJobExecutionDetails for logs.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/paas/application-integration/erp-adapter/invoke-non-file-based-data-import-fbdi-job.html",
+        "title": "Invoke a Non-File-Based Data Import (FBDI) Job",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "ESS job parameters and callback fields are not given on this page."
+      ]
+    },
+    {
+      "id": "fusion.rest.import-bulk",
+      "tags": [
+        "fbdi",
+        "rest"
+      ],
+      "statement": "Fusion Financials documents importBulkData as a POST to /fscmRestApi/resources/11.13.18.05/erpintegrations with fields OperationName, DocumentContent (base64 ZIP), ContentType, FileName, JobName and ParameterList; the response includes ReqstId, status fields and a callback URL, and completion is signalled by an asynchronous callback.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/Importing_Financials_Data.html",
+        "title": "Import Financials Data",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched",
+      "caveats": [
+        "Release shown on the page: Oracle Financials 26D."
+      ]
+    },
+    {
+      "id": "fusion.rest.export-bulk",
+      "tags": [
+        "bip",
+        "rest"
+      ],
+      "statement": "ExportBulkData runs a reporting (BI Publisher based) job and auto-submits a job that zips output and logs to UCM; an asynchronous callback returns status and a document id, and the ZIP is fetched with getDocumentForDocumentId.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/Export_Financials_Data.html",
+        "title": "Export Financials Data",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Release shown on the page: Oracle Financials 26D."
+      ]
+    },
+    {
+      "id": "fusion.rest.pagination",
+      "tags": [
+        "rest",
+        "pagination"
+      ],
+      "statement": "Fusion REST collections page with limit (page size), offset and totalResults; responses carry items, count, hasMore, totalResults, limit, offset and links; results are not ordered unless orderBy is given, and sorting on unique attributes keeps paging predictable.",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/Collections.html",
+        "title": "Collections (Paginate, Sort, Query)",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Default and maximum page sizes are not stated on the page (examples use 25)."
+      ]
+    },
+    {
+      "id": "fusion.rest.query",
+      "tags": [
+        "rest",
+        "query"
+      ],
+      "statement": "Collections can be filtered with the q parameter (advanced syntax from REST framework version 2), predefined finder queries, orderBy, and from version 3 the fields and expand parameters; the framework version is chosen with the REST-Framework-Version header (default 1).",
+      "source": {
+        "url": "https://docs.oracle.com/en/cloud/saas/financials/26d/farfa/Setting_the_REST_Framework_Version.html",
+        "title": "Setting the REST Framework Version",
+        "retrieved": "2026-12-24",
+        "docRelease": "F45581-53, December 2026"
+      },
+      "verification": "fetched-summary"
+    },
+    {
+      "id": "fusion.fscr.about",
+      "tags": [
+        "fscr",
+        "fusion"
+      ],
+      "statement": "FSCR (Oracle Fusion Setup and Configuration Registry) is published in the oracle GitHub organisation under UPL-1.0 as sample and reference material (skills, scripts, workspace templates) for Fusion implementation across ERP, HCM, SCM and CX; the README states it is not a Fusion Cloud product feature, is not covered by product support, requires release 26D or later, and lists FBDI, HDL and ESS handling as core services. It makes no mention of Oracle Integration.",
+      "source": {
+        "url": "https://github.com/oracle/Fusion-Setup-Configuration-Registry",
+        "title": "oracle/Fusion-Setup-Configuration-Registry (README)",
+        "retrieved": "2026-12-24"
+      },
+      "verification": "fetched-summary",
+      "caveats": [
+        "Not a docs.oracle.com source; owner verified only through the GitHub organisation and Oracle copyright notice. Read: README and LICENSE.txt only. The announcing Oracle blog returned HTTP 403."
+      ]
+    }
+  ],
+  "gaps": [
+    "Fusion 26D guides for FBDI (Financials, SCM, Procurement), HCM Data Loader, ESS ErpIntegrationService, ReportService and BI Publisher limits: the book indexes are script-rendered and the linked lookups returned HTTP 403.",
+    "Default and maximum REST page size, REST rate or concurrency guidance, If-Match handling.",
+    "Release 27A: the 27a URLs serve 26D content at the time of reading; no 27A-specific documentation was found.",
+    "Contents of the FSCR skills, SKILLS_TAXONOMY and security notes (only the README and licence were read)."
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "oic-architecture-designer-local",
+  "owner": {
+    "name": "OIC Architecture Designer contributors"
+  },
+  "plugins": [
+    {
+      "name": "oic-architecture-designer",
+      "source": "./plugins/oic-architecture-designer",
+      "description": "Oracle Integration (Gen3) architecture design skill"
+    }
+  ],
+  "description": "Local marketplace for the OIC Architecture Designer skill (Oracle Integration Gen3 architecture design)."
+}

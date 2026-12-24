@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogs": {
+    "req": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "onhand_request.json",
+        "sha256": "5cdae5dea139155185b06d83f125856c8c4e4b87d71cff9cf29dd59384a19453"
+      },
+      "fields": [
+        {
+          "path": "/itemCode",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/warehouse",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    },
+    "resp": {
+      "origin": {
+        "kind": "sampleJson",
+        "file": "onhand_response.json",
+        "sha256": "a69934e1d5df2afbd333cdb3ddabbd601a756fac2f73b1d810a56259469adc21"
+      },
+      "fields": [
+        {
+          "path": "/items",
+          "type": "array",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/items/itemCode",
+          "type": "string",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        },
+        {
+          "path": "/items/quantity",
+          "type": "integer",
+          "required": false,
+          "repeating": true,
+          "inferred": true
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "id": "m1",
+      "source": {
+        "catalog": "req",
+        "path": "/itemCode"
+      },
+      "target": {
+        "catalog": "resp",
+        "path": "/items/itemCode"
+      },
+      "rule": "direct"
+    }
+  ]
+}

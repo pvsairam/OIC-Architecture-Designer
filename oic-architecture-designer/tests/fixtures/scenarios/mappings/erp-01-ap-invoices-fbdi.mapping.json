@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogs": {
+    "src": {
+      "origin": {
+        "kind": "csvHeader",
+        "file": "ap_invoice_header.csv",
+        "sha256": "4eed2b87595e624734ae0748fdd0853e045ea0a8ae70c6d1ea58f4e883265474"
+      },
+      "fields": [
+        {
+          "path": "/InvoiceNumber",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/SupplierCode",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/InvoiceDate",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/Amount",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/CurrencyCode",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    },
+    "tgt": {
+      "origin": {
+        "kind": "csvHeader",
+        "file": "illustrative_target_template.csv",
+        "sha256": "4c327964330aa3eb8e6efa7a42307767f5915e889e6052cdfd9c5b88a28e64e4"
+      },
+      "fields": [
+        {
+          "path": "/invoice_ref",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/vendor_ref",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/doc_date",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/total",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        },
+        {
+          "path": "/currency",
+          "type": "string",
+          "required": false,
+          "repeating": false,
+          "inferred": true
+        }
+      ]
+    }
+  },
+  "mappings": [
+    {
+      "id": "m1",
+      "source": {
+        "catalog": "src",
+        "path": "/InvoiceNumber"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/invoice_ref"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m2",
+      "source": {
+        "catalog": "src",
+        "path": "/SupplierCode"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/vendor_ref"
+      },
+      "rule": "lookup"
+    },
+    {
+      "id": "m3",
+      "source": {
+        "catalog": "src",
+        "path": "/InvoiceDate"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/doc_date"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m4",
+      "source": {
+        "catalog": "src",
+        "path": "/Amount"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/total"
+      },
+      "rule": "direct"
+    },
+    {
+      "id": "m5",
+      "source": {
+        "catalog": "src",
+        "path": "/CurrencyCode"
+      },
+      "target": {
+        "catalog": "tgt",
+        "path": "/currency"
+      },
+      "rule": "direct"
+    }
+  ]
+}

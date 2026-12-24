@@ -1,0 +1,11 @@
+{
+  "$comment": "Hashes of the APPROVED visual design (renderer, fonts, tokens, contract) as of the approval of Phase 3/4. The release build fails if any of them changes; update only with explicit design approval. (design-contract.md re-hashed once on 2026-12-24 for a documentation-path edit only; renderer, fonts and tokens unchanged.)",
+  "files": {
+    "assets/renderer-template.html": "ebf5afecf336c5da8995cdd30ee6746d0a756045b29a505411327acf18798280",
+    "assets/fonts/inter-latin-300-normal.woff2": "be0276550393a72b94d673505567dceba801511d5e1ca5a87793190dc5d5a6ca",
+    "assets/fonts/inter-latin-400-normal.woff2": "8909904ab6c872eb994093482a88a28eca2cd95912d7b6fecd72103b0dc07edc",
+    "assets/fonts/inter-latin-500-normal.woff2": "f3779f1efccc4bdcdf9c0a02ab95bf6bd092ed09c48c08cedc725889edd1d19f",
+    "schemas/design-tokens.json": "dde3c811c37a41480f1ecffc6c3792887802cbdcbaf0fcc0489cda267eb0dde6",
+    "references/design-contract.md": "75cc91ac6e4835895ecfa602d1b32aa961856279350b1ecae1efab746091e035"
+  }
+}

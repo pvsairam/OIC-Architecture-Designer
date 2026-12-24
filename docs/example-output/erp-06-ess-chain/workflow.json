@@ -1,0 +1,234 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "requirements",
+    "redactionApplied": true,
+    "oicVersion": "26.01"
+  },
+  "integration": {
+    "name": "Period close job chain",
+    "description": "Upload a control file, submit an ERP scheduled process, wait until it ends and store the log.",
+    "style": "scheduledOrchestration",
+    "messageExchangePattern": "unknown"
+  },
+  "connections": [
+    {
+      "id": "c_target",
+      "displayName": "Fusion ERP",
+      "adapter": {
+        "type": "oracle-erp-cloud",
+        "family": "erpCloud"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.erp.scope",
+        "adapter.erp.security",
+        "adapter.erp.operations",
+        "adapter.erp.files",
+        "adapter.erp.mtom",
+        "adapter.erp.private",
+        "adapter.erp.restrictions"
+      ]
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "scheduleTrigger",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-ess-job-chain"
+        },
+        "status": "proposed",
+        "label": {
+          "text": "Schedule",
+          "from": "kindDefault"
+        },
+        "description": "Runs: monthly day 1 04:00 UTC"
+      },
+      {
+        "id": "n2",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-ess-job-chain"
+        },
+        "status": "proposed",
+        "needs": [
+          "confirm operation parameters"
+        ],
+        "operation": "ERPIntegrationService::uploadFileToUCM",
+        "connectionRef": "c_target",
+        "label": {
+          "text": "Upload",
+          "from": "kindDefault"
+        },
+        "kbRefs": [
+          "adapter.erp.scope",
+          "adapter.erp.security",
+          "adapter.erp.operations",
+          "adapter.erp.files",
+          "adapter.erp.mtom",
+          "adapter.erp.private",
+          "adapter.erp.restrictions"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-ess-job-chain"
+        },
+        "status": "proposed",
+        "needs": [
+          "confirm operation parameters"
+        ],
+        "operation": "ERPIntegrationService::submitEssJobRequest",
+        "connectionRef": "c_target",
+        "label": {
+          "text": "Submit",
+          "from": "kindDefault"
+        },
+        "kbRefs": [
+          "adapter.erp.scope",
+          "adapter.erp.security",
+          "adapter.erp.operations",
+          "adapter.erp.files",
+          "adapter.erp.mtom",
+          "adapter.erp.private",
+          "adapter.erp.restrictions"
+        ]
+      },
+      {
+        "id": "n4",
+        "kind": "while",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-ess-job-chain"
+        },
+        "status": "proposed",
+        "needs": [
+          "loop condition (expression builder)",
+          "iteration ceiling (a while loop is limited to 5,000 iterations)"
+        ],
+        "label": {
+          "text": "While1",
+          "from": "kindDefault"
+        },
+        "name": "While1",
+        "kbRefs": [
+          "actions.while",
+          "limits.loops"
+        ],
+        "condition": "job not in a final state",
+        "nodes": [
+          {
+            "id": "n5",
+            "kind": "wait",
+            "provenance": {
+              "origin": "template",
+              "ref": "erp-ess-job-chain"
+            },
+            "status": "proposed",
+            "needs": [
+              "wait duration"
+            ],
+            "label": {
+              "text": "Wait1",
+              "from": "kindDefault"
+            },
+            "name": "Wait1",
+            "kbRefs": [
+              "actions.wait"
+            ]
+          },
+          {
+            "id": "n6",
+            "kind": "invoke",
+            "provenance": {
+              "origin": "template",
+              "ref": "erp-ess-job-chain"
+            },
+            "status": "proposed",
+            "needs": [
+              "confirm operation parameters"
+            ],
+            "operation": "ERPIntegrationService::getEssJobStatus",
+            "connectionRef": "c_target",
+            "label": {
+              "text": "Status",
+              "from": "kindDefault"
+            },
+            "kbRefs": [
+              "adapter.erp.scope",
+              "adapter.erp.security",
+              "adapter.erp.operations",
+              "adapter.erp.files",
+              "adapter.erp.mtom",
+              "adapter.erp.private",
+              "adapter.erp.restrictions"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "n7",
+        "kind": "invoke",
+        "provenance": {
+          "origin": "template",
+          "ref": "erp-ess-job-chain"
+        },
+        "status": "proposed",
+        "needs": [
+          "confirm operation parameters"
+        ],
+        "operation": "ERPIntegrationService::downloadEssJobExecutionDetails",
+        "connectionRef": "c_target",
+        "label": {
+          "text": "Logs",
+          "from": "kindDefault"
+        },
+        "kbRefs": [
+          "adapter.erp.scope",
+          "adapter.erp.security",
+          "adapter.erp.operations",
+          "adapter.erp.files",
+          "adapter.erp.mtom",
+          "adapter.erp.private",
+          "adapter.erp.restrictions"
+        ]
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "level": "info",
+      "message": "Proposed design from pattern 'erp-ess-job-chain' (authority: kb). Not validated against an Oracle Integration instance."
+    },
+    {
+      "level": "info",
+      "message": "adapter for target 'Fusion ERP' is documentation-verified, but its archive type id was never observed in a real .iar: extraction of existing archives using it is unconfirmed.",
+      "nodeRef": "c_target"
+    },
+    {
+      "level": "info",
+      "message": "open item for pattern 'erp-ess-job-chain': ESS job name and parameters"
+    },
+    {
+      "level": "info",
+      "message": "open item for pattern 'erp-ess-job-chain': maximum polling time"
+    }
+  ]
+}

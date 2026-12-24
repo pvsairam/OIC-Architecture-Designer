@@ -1,0 +1,293 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "manual",
+    "redactionApplied": true
+  },
+  "integration": {
+    "name": "Synthetic_Stress_Model",
+    "version": "1.0",
+    "style": "scheduledOrchestration",
+    "globalFaultHandler": {
+      "id": "gfh",
+      "match": {
+        "type": "catchAll"
+      },
+      "nodes": [
+        {
+          "id": "g1",
+          "kind": "notification",
+          "label": {
+            "text": "NotifyOps",
+            "from": "userName"
+          },
+          "provenance": {
+            "origin": "user"
+          }
+        },
+        {
+          "id": "g2",
+          "kind": "raiseError",
+          "label": {
+            "text": "RaiseFault",
+            "from": "userName"
+          },
+          "provenance": {
+            "origin": "user"
+          }
+        }
+      ],
+      "provenance": {
+        "origin": "user"
+      }
+    }
+  },
+  "connections": [
+    {
+      "id": "c1",
+      "adapter": {
+        "type": "x"
+      },
+      "usage": "both"
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "a",
+        "kind": "scheduleTrigger",
+        "label": {
+          "text": "Nightly_Schedule",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "user"
+        }
+      },
+      {
+        "id": "b",
+        "kind": "assign",
+        "label": {
+          "text": "AssignVariables",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "user"
+        }
+      },
+      {
+        "id": "sw",
+        "kind": "switch",
+        "label": {
+          "text": "Route",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "user"
+        },
+        "name": "Route",
+        "branches": [
+          {
+            "id": "b1",
+            "label": {
+              "text": "Is_Priority_Order_With_A_Very_Long_Condition_Name",
+              "from": "userName"
+            },
+            "condition": "$p = 'HIGH'",
+            "nodes": [
+              {
+                "id": "b1a",
+                "kind": "invoke",
+                "label": {
+                  "text": "SubmitPriorityOrderToFusionERP",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                },
+                "connectionRef": "c1"
+              },
+              {
+                "id": "b1b",
+                "kind": "map",
+                "label": {
+                  "text": "MapResponse",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                }
+              }
+            ]
+          },
+          {
+            "id": "b2",
+            "label": {
+              "text": "Otherwise",
+              "from": "userName"
+            },
+            "isOtherwise": true,
+            "nodes": [
+              {
+                "id": "b2a",
+                "kind": "wait",
+                "label": {
+                  "text": "Wait5Min",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                }
+              },
+              {
+                "id": "b2b",
+                "kind": "callLocalIntegration",
+                "label": {
+                  "text": "RetryIntegration",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "w",
+        "kind": "while",
+        "label": {
+          "text": "Poll",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "user"
+        },
+        "name": "WhilePending",
+        "condition": "$s != 'DONE'",
+        "nodes": [
+          {
+            "id": "w1",
+            "kind": "invoke",
+            "label": {
+              "text": "PollStatus",
+              "from": "userName"
+            },
+            "provenance": {
+              "origin": "user"
+            },
+            "connectionRef": "c1"
+          },
+          {
+            "id": "w2",
+            "kind": "stop",
+            "label": {
+              "text": "Stop",
+              "from": "userName"
+            },
+            "provenance": {
+              "origin": "user"
+            }
+          }
+        ]
+      },
+      {
+        "id": "par",
+        "kind": "parallel",
+        "label": {
+          "text": "Fanout",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "user"
+        },
+        "name": "Parallel1",
+        "branches": [
+          {
+            "id": "p1",
+            "label": {
+              "text": "Branch A",
+              "from": "userName"
+            },
+            "nodes": [
+              {
+                "id": "pa",
+                "kind": "publish",
+                "label": {
+                  "text": "PublishEvent",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                }
+              }
+            ]
+          },
+          {
+            "id": "p2",
+            "label": {
+              "text": "Branch B",
+              "from": "userName"
+            },
+            "nodes": [
+              {
+                "id": "pb",
+                "kind": "dataStitch",
+                "label": {
+                  "text": "Stitch",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                }
+              },
+              {
+                "id": "pc",
+                "kind": "function",
+                "label": {
+                  "text": "fnCalc",
+                  "from": "userName"
+                },
+                "provenance": {
+                  "origin": "user"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "u",
+        "kind": "unknown",
+        "label": {
+          "text": "StrangeAction",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "iar",
+          "rawType": "someFutureAction"
+        }
+      },
+      {
+        "id": "r",
+        "kind": "return",
+        "label": {
+          "text": "Return",
+          "from": "userName"
+        },
+        "provenance": {
+          "origin": "user"
+        }
+      }
+    ]
+  },
+  "links": [
+    {
+      "from": "a",
+      "to": "pa",
+      "type": "asyncCallback",
+      "label": "callback"
+    }
+  ]
+}

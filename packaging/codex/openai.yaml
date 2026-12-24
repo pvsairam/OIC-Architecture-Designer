@@ -1,0 +1,6 @@
+interface:
+  display_name: "OIC Architecture Designer"
+  short_description: "Design Oracle Integration architectures, diagrams, guides and test scenarios"
+  default_prompt: "Use $oic-architecture-designer to turn my integration requirements into an architecture, diagram and implementation guide."
+policy:
+  allow_implicit_invocation: true

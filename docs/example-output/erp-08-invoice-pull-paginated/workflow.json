@@ -1,0 +1,321 @@
+{
+  "schemaVersion": "1.0.0",
+  "source": {
+    "type": "requirements",
+    "redactionApplied": true,
+    "oicVersion": "26.01"
+  },
+  "integration": {
+    "name": "Invoice pull",
+    "description": "Each hour pull new invoices from Oracle ERP REST (many pages) and post each to the data warehouse API.",
+    "style": "scheduledOrchestration",
+    "messageExchangePattern": "unknown"
+  },
+  "connections": [
+    {
+      "id": "c_source",
+      "displayName": "Fusion ERP",
+      "adapter": {
+        "type": "oracle-erp-cloud",
+        "family": "erpCloud"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": false
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "source"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.erp.scope",
+        "adapter.erp.security",
+        "adapter.erp.operations",
+        "adapter.erp.files",
+        "adapter.erp.mtom",
+        "adapter.erp.private",
+        "adapter.erp.restrictions"
+      ]
+    },
+    {
+      "id": "c_target",
+      "displayName": "Warehouse API",
+      "adapter": {
+        "type": "rest",
+        "family": "rest"
+      },
+      "usage": "invoke",
+      "status": "proposed",
+      "support": {
+        "documentation": "verified",
+        "archiveTypeObserved": true
+      },
+      "provenance": {
+        "origin": "requirements",
+        "ref": "target"
+      },
+      "access": "publicInternet",
+      "kbRefs": [
+        "adapter.rest.roles",
+        "adapter.rest.invoke-security",
+        "adapter.rest.payloads",
+        "adapter.rest.private",
+        "adapter.rest.retry-504"
+      ]
+    }
+  ],
+  "flow": {
+    "nodes": [
+      {
+        "id": "n1",
+        "kind": "scheduleTrigger",
+        "provenance": {
+          "origin": "template",
+          "ref": "paginated-api-pull"
+        },
+        "status": "proposed",
+        "label": {
+          "text": "Schedule",
+          "from": "kindDefault"
+        },
+        "description": "Runs: hourly"
+      },
+      {
+        "id": "n2",
+        "kind": "assign",
+        "provenance": {
+          "origin": "template",
+          "ref": "paginated-api-pull"
+        },
+        "status": "proposed",
+        "needs": [
+          "variables and values"
+        ],
+        "description": "initialise the page offset (schedule parameters can persist a position across runs)",
+        "label": {
+          "text": "Assign1",
+          "from": "kindDefault"
+        },
+        "name": "Assign1",
+        "kbRefs": [
+          "actions.assign"
+        ]
+      },
+      {
+        "id": "n3",
+        "kind": "while",
+        "provenance": {
+          "origin": "template",
+          "ref": "paginated-api-pull"
+        },
+        "status": "proposed",
+        "needs": [
+          "loop condition (expression builder)",
+          "iteration ceiling (a while loop is limited to 5,000 iterations)"
+        ],
+        "label": {
+          "text": "While1",
+          "from": "kindDefault"
+        },
+        "name": "While1",
+        "kbRefs": [
+          "actions.while",
+          "limits.loops"
+        ],
+        "condition": "hasMore = true",
+        "nodes": [
+          {
+            "id": "n4",
+            "kind": "invoke",
+            "provenance": {
+              "origin": "template",
+              "ref": "paginated-api-pull"
+            },
+            "status": "proposed",
+            "needs": [
+              "select operation / endpoint configuration"
+            ],
+            "description": "request one page (limit/offset)",
+            "connectionRef": "c_source",
+            "label": {
+              "text": "Fusion ERP",
+              "from": "endpointName"
+            },
+            "kbRefs": [
+              "adapter.erp.scope",
+              "adapter.erp.security",
+              "adapter.erp.operations",
+              "adapter.erp.files",
+              "adapter.erp.mtom",
+              "adapter.erp.private",
+              "adapter.erp.restrictions"
+            ]
+          },
+          {
+            "id": "n5",
+            "kind": "scope",
+            "provenance": {
+              "origin": "template",
+              "ref": "paginated-api-pull"
+            },
+            "status": "proposed",
+            "needs": [
+              "choose default or named fault handler (named faults are listed per invoke) and decide how the flow continues"
+            ],
+            "label": {
+              "text": "Scope1",
+              "from": "kindDefault"
+            },
+            "name": "Scope1",
+            "kbRefs": [
+              "actions.scope",
+              "fault.scope.handlers"
+            ],
+            "nodes": [
+              {
+                "id": "n6",
+                "kind": "forEach",
+                "provenance": {
+                  "origin": "template",
+                  "ref": "paginated-api-pull"
+                },
+                "status": "proposed",
+                "needs": [
+                  "repeating element to iterate over"
+                ],
+                "label": {
+                  "text": "ForEach1",
+                  "from": "kindDefault"
+                },
+                "name": "ForEach1",
+                "kbRefs": [
+                  "actions.foreach"
+                ],
+                "nodes": [
+                  {
+                    "id": "n7",
+                    "kind": "map",
+                    "provenance": {
+                      "origin": "template",
+                      "ref": "paginated-api-pull"
+                    },
+                    "status": "proposed",
+                    "needs": [
+                      "source-to-target mapping (see mapping specification)"
+                    ],
+                    "label": {
+                      "text": "Warehouse API",
+                      "from": "derived"
+                    },
+                    "mapTarget": "Warehouse API"
+                  },
+                  {
+                    "id": "n8",
+                    "kind": "invoke",
+                    "provenance": {
+                      "origin": "template",
+                      "ref": "paginated-api-pull"
+                    },
+                    "status": "proposed",
+                    "needs": [
+                      "select operation / endpoint configuration"
+                    ],
+                    "connectionRef": "c_target",
+                    "label": {
+                      "text": "Warehouse API",
+                      "from": "endpointName"
+                    },
+                    "kbRefs": [
+                      "adapter.rest.roles",
+                      "adapter.rest.invoke-security",
+                      "adapter.rest.payloads",
+                      "adapter.rest.private",
+                      "adapter.rest.retry-504"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "faultHandlers": [
+              {
+                "id": "h9",
+                "match": {
+                  "type": "unspecified"
+                },
+                "nodes": [
+                  {
+                    "id": "n10",
+                    "kind": "logger",
+                    "provenance": {
+                      "origin": "template",
+                      "ref": "paginated-api-pull"
+                    },
+                    "status": "proposed",
+                    "needs": [
+                      "message text"
+                    ],
+                    "label": {
+                      "text": "Logger1",
+                      "from": "kindDefault"
+                    },
+                    "name": "Logger1",
+                    "kbRefs": [
+                      "actions.logger"
+                    ]
+                  }
+                ],
+                "provenance": {
+                  "origin": "template",
+                  "ref": "paginated-api-pull"
+                }
+              }
+            ]
+          },
+          {
+            "id": "n11",
+            "kind": "assign",
+            "provenance": {
+              "origin": "template",
+              "ref": "paginated-api-pull"
+            },
+            "status": "proposed",
+            "needs": [
+              "variables and values"
+            ],
+            "description": "advance the offset",
+            "label": {
+              "text": "Assign2",
+              "from": "kindDefault"
+            },
+            "name": "Assign2",
+            "kbRefs": [
+              "actions.assign"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "level": "info",
+      "message": "Proposed design from pattern 'paginated-api-pull' (authority: design-heuristic). Not validated against an Oracle Integration instance."
+    },
+    {
+      "level": "info",
+      "message": "adapter for source 'Fusion ERP' is documentation-verified, but its archive type id was never observed in a real .iar: extraction of existing archives using it is unconfirmed.",
+      "nodeRef": "c_source"
+    },
+    {
+      "level": "info",
+      "message": "open item for pattern 'paginated-api-pull': page size"
+    },
+    {
+      "level": "info",
+      "message": "open item for pattern 'paginated-api-pull': ordering attribute"
+    }
+  ]
+}

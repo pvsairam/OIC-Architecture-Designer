@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Supplier create API",
+  "goal": "Expose a synchronous API that creates a supplier in Oracle ERP Cloud through its REST resources.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "rest"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": true,
+        "kind": "sampleJson",
+        "file": "supplier_sample.json"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "expectedRunMinutes": 0.1
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "recovery": "manual",
+    "notify": true,
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  },
+  "responseMode": "synchronous"
+}

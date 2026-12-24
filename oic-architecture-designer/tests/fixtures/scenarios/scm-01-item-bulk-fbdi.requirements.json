@@ -1,0 +1,54 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Item master load",
+  "goal": "Load the item master file from the PLM SFTP into Oracle Product Hub with file-based import.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "daily 00:30 UTC"
+  },
+  "sources": [
+    {
+      "system": "PLM SFTP",
+      "kind": "ftpServer",
+      "dataFormat": "csv",
+      "auth": "ssh key",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "protocol": "sftp"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Fusion SCM",
+      "kind": "scmCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "fbdi"
+    }
+  ],
+  "processing": {
+    "iteration": "batch"
+  },
+  "volume": {
+    "recordsPerRun": 80000,
+    "maxFileSizeMB": 55
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "failFast"
+  },
+  "security": {
+    "dataClassification": "internal"
+  }
+}

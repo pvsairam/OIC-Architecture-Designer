@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Period close job chain",
+  "goal": "Upload a control file, submit an ERP scheduled process, wait until it ends and store the log.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "monthly day 1 04:00 UTC"
+  },
+  "sources": [],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "ess",
+      "fileUpload": true
+    }
+  ],
+  "processing": {
+    "iteration": "none"
+  },
+  "volume": {
+    "expectedRunMinutes": 90
+  },
+  "errorHandling": {
+    "onRecordFailure": "abortRun",
+    "notify": true,
+    "recovery": "manual",
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "confidential"
+  }
+}

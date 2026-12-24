@@ -1,0 +1,57 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Currency rate load",
+  "goal": "Each morning read the small currency rate file from the treasury SFTP and post each rate to the Oracle ERP REST service.",
+  "oicVersion": "26.01",
+  "trigger": {
+    "type": "schedule",
+    "frequency": "daily 05:00 UTC"
+  },
+  "sources": [
+    {
+      "system": "Treasury SFTP",
+      "kind": "ftpServer",
+      "dataFormat": "csv",
+      "auth": "ssh key",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "protocol": "sftp"
+    }
+  ],
+  "targets": [
+    {
+      "system": "Fusion ERP",
+      "kind": "erpCloud",
+      "dataFormat": "json",
+      "auth": "oauth jwt user assertion",
+      "reachable": "public",
+      "metadata": {
+        "provided": false,
+        "kind": "none"
+      },
+      "mechanism": "restApi"
+    }
+  ],
+  "processing": {
+    "iteration": "perRecord",
+    "ordering": "notRequired",
+    "idempotency": "required",
+    "duplicatePrevention": "required"
+  },
+  "volume": {
+    "recordsPerRun": 300,
+    "maxFileSizeMB": 2
+  },
+  "errorHandling": {
+    "onRecordFailure": "skipAndContinue",
+    "notify": true,
+    "recovery": "reprocessFile",
+    "onTransientFailure": "retry"
+  },
+  "security": {
+    "dataClassification": "internal"
+  }
+}
